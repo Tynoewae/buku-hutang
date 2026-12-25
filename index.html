@@ -1090,9 +1090,14 @@ function _hitungTapAdmin(e) {
   _tapAdmin++;
   clearTimeout(_tmTapAdmin);
   _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 2000);
-  if (_tapAdmin >= 5) {
+  if (_tapAdmin >= 4) {
     _tapAdmin = 0;
-    document.getElementById("modal-admin-keygen").style.display = "flex";
+    const pin = prompt("🔐 Masukkan PIN Admin:");
+    if (pin === "5454") {
+      document.getElementById("modal-admin-keygen").style.display = "flex";
+    } else if (pin !== null) {
+      alert("❌ PIN salah!");
+    }
   }
 }
 const _elJudul = document.getElementById("tnm");
