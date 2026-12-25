@@ -8,7 +8,7 @@ pre{background:#020617;color:#4ade80;padding:12px;border-radius:8px;font-size:11
 input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:8px;font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #334155;gap:8px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;border-top:1px solid #334155}nav button{flex:1;background:0 0;border-radius:0;padding:12px 2px;font-size:10.5px;color:#94a3b8}nav button.active{color:#38bdf8;border-top:2px solid #38bdf8;background:#0f172a}
-</style><style>.tab{display:block!important}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:7px}@media print{body *{visibility:hidden!important}#area-pdf,#area-pdf *{visibility:visible!important;background:#fff!important;color:#000!important}#area-pdf{position:absolute;left:0;top:0;width:100%;border:none!important}.no-print{display:none!important}th,td{border:1px solid #000!important}}</style></head><body><header class="no-print"><h1 id="tnm">BUKU HUTANG</h1><p id="tal">Catatan Piutang</p><button onclick="document.getElementById('inp-tk-nm').value=tk.nm||'';document.getElementById('inp-tk-al').value=tk.al||'';document.getElementById('inp-tk-gas').value=tk.gas||'';document.getElementById('st-gas-warung').textContent='';document.getElementById('modal-toko-cloud').style.display='flex'" style="margin-top:5px;background:#0f172a;border:1px solid #38bdf8;padding:4px 8px;font-size:11px">⚙️ Toko</button></header><div class="c"><div>
+</style><style>.tab{display:block!important}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:7px}@media print{body *{visibility:hidden!important}#area-pdf,#area-pdf *{visibility:visible!important;background:#fff!important;color:#000!important}#area-pdf{position:absolute;left:0;top:0;width:100%;border:none!important}.no-print{display:none!important}th,td{border:1px solid #000!important}}</style></head><body><header class="no-print"><h1 id="tnm">BUKU HUTANG</h1><p id="tal">Catatan Piutang</p><button onclick="document.getElementById('inp-tk-nm').value=tk.nm||'';document.getElementById('inp-tk-al').value=tk.al||'';document.getElementById('inp-tk-gas').value=tk.gas||'';document.getElementById('st-gas-warung').textContent='';document.getElementById('modal-toko-cloud').style.display='flex'" style="margin-top:5px;background:#0f172a;border:1px solid #38bdf8;padding:4px 8px;font-size:11px">⚙️ Toko</button> <button id="btn-badge-pro" type="button" onclick="bukaModalPro()" style="margin-top:5px;background:#facc15;color:#0f172a;border:none;padding:4px 8px;font-size:11px;font-weight:bold">👑 Upgrade Pro</button></header><div class="c"><div>
   <div id="hutang-list-view">
     <div class="card" style="background:linear-gradient(135deg,#1e293b,#881337);border-color:#be123c">
       <div style="font-size:12px;color:#fecdd3">TOTAL PIUTANG (UANG DI LUAR)</div>
@@ -904,6 +904,189 @@ localStorage.setItem = function(k, v) {
 };
 if (typeof uTk === "function") uTk();
 if (typeof loadHutang === "function") loadHutang();
+</script>
+
+
+<div class="card" style="text-align:center;margin-top:12px;border-color:#334155;background:#0f172a">
+  <div style="font-size:11.5px;color:#94a3b8">Dikembangkan oleh <b style="color:#38bdf8">DR_JONG CELL</b></div>
+  <div style="font-size:11px;color:#64748b;margin:2px 0 8px">Butuh bantuan setup Google Sheets / Custom? Hubungi Admin</div>
+  <div class="grid">
+    <button type="button" class="b3 bs" onclick="document.getElementById('modal-kopi').style.display='flex'">☕ Traktir Kopi</button>
+    <button type="button" class="b1 bs" onclick="bukaModalPro()">👑 Lisensi Pro</button>
+  </div>
+</div>
+
+<div id="modal-pro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#1e293b;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:380px;border:1.5px solid #facc15;max-height:92vh;overflow-y:auto">
+    <div style="text-align:center;margin-bottom:10px">
+      <div style="font-size:24px">👑</div>
+      <div style="font-size:16px;font-weight:900;color:#facc15">UPGRADE KE VERSI PRO</div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:2px">Sekali Bayar <b>Rp 35.000</b> • Aktif Selamanya</div>
+    </div>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12px;line-height:1.6;margin-bottom:10px">
+      ✅ <b>Pelanggan Tanpa Batas</b> (Gratis maks. 10 pelanggan)<br>
+      ✅ <b>Sync Google Sheets Otomatis</b> (Anti hilang saat ganti HP)<br>
+      ✅ <b>Link Cek Mandiri Pelanggan</b> (Kirim link ke WA pelanggan)<br>
+      ✅ <b>Lencana 👑 PRO</b> di Aplikasi Warung Anda
+    </div>
+    <div style="background:rgba(2,132,199,0.15);border:1px solid #0284c7;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px">
+      <div style="font-size:11px;color:#bae6fd">Transfer Rp 35.000 ke Rekening BRI:</div>
+      <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:0.5px;margin:3px 0">306801034726536</div>
+      <div style="font-size:12px;color:#facc15;font-weight:bold">a/n Tri Sutrisno</div>
+      <button type="button" class="b1 bs" style="margin-top:6px;width:auto;padding:5px 12px" onclick="salinRekBRI()">📋 Salin No. Rekening BRI</button>
+    </div>
+    <div style="background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:8px;text-align:center;margin-bottom:8px">
+      <div style="font-size:11px;color:#94a3b8">ID Perangkat Anda:</div>
+      <div id="pro-dev-id" style="font-size:16px;font-weight:bold;color:#38bdf8;letter-spacing:1px">-</div>
+    </div>
+    <button type="button" class="b2 bf" style="margin-bottom:10px" onclick="konfirmasiProWA()">📲 Kirim Bukti & Minta Kode via WA</button>
+    <div style="border-top:1px solid #334155;padding-top:10px">
+      <div style="font-size:11.5px;color:#94a3b8;margin-bottom:4px">Sudah punya Kode Aktivasi? Masukkan di sini:</div>
+      <div style="display:flex;gap:6px">
+        <input id="inp-kode-pro" placeholder="Contoh: PRO-XXXX" style="margin-bottom:0;text-transform:uppercase;font-weight:bold">
+        <button type="button" class="b3" style="width:auto;padding:0 14px" onclick="aktivasiPro()">🔓 Aktifkan</button>
+      </div>
+    </div>
+    <button type="button" class="br bf" style="margin-top:10px;padding:9px" onclick="document.getElementById('modal-pro').style.display='none'">✖️ Nanti Saja</button>
+  </div>
+</div>
+
+<div id="modal-kopi" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#1e293b;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:360px;border:1px solid #38bdf8;text-align:center">
+    <div style="font-size:28px">☕</div>
+    <div style="font-size:16px;font-weight:bold;color:#facc15;margin-top:4px">TRAKTIR KOPI PENGEMBANG</div>
+    <p style="font-size:12px;color:#cbd5e1;line-height:1.5">Aplikasi ini dibuat gratis untuk membantu pencatatan warung & UMKM. Dukungan Anda sangat berarti untuk pengembangan fitur selanjutnya!</p>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px">
+      <div style="font-size:11px;color:#94a3b8">Bank BRI</div>
+      <div style="font-size:16px;font-weight:900;color:#4ade80;margin:2px 0">306801034726536</div>
+      <div style="font-size:12px;color:#fff">a/n Tri Sutrisno</div>
+      <button type="button" class="b1 bs" style="margin-top:6px;width:auto;padding:5px 12px" onclick="salinRekBRI()">📋 Salin No. BRI</button>
+    </div>
+    <div class="grid">
+      <button type="button" class="br" onclick="document.getElementById('modal-kopi').style.display='none'">✖️ Tutup</button>
+      <button type="button" class="b2" onclick="window.open('https://wa.me('Halo Admin DR_JONG CELL, saya mau tanya/bantuan setup aplikasi Buku Hutang.'),'_blank')">💬 Chat Admin</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-admin-keygen" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#0f172a;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:360px;border:2px solid #4ade80;text-align:center">
+    <div style="font-size:15px;font-weight:bold;color:#4ade80;margin-bottom:8px">🔐 GENERATOR KODE PRO (KHUSUS ADMIN)</div>
+    <input id="adm-dev-in" placeholder="Masukkan ID Perangkat (misal: WRG-1234)" style="text-transform:uppercase;text-align:center;font-weight:bold">
+    <button type="button" class="b2 bf" onclick="buatKodeAdmin()">⚡ Generate Kode Aktivasi</button>
+    <div id="adm-hasil-kode" style="margin-top:10px;font-size:18px;font-weight:900;color:#facc15"></div>
+    <button type="button" class="br bf" style="margin-top:10px" onclick="document.getElementById('modal-admin-keygen').style.display='none'">✖️ Tutup</button>
+  </div>
+</div>
+
+
+<script>
+const GARAM_PRO = "DRJONG_2026_PRO_KEY";
+function getDevId() {
+  let id = localStorage.getItem("wrg_dev_id");
+  if (!id) {
+    id = "WRG-" + Math.floor(1000 + Math.random() * 9000);
+    localStorage.setItem("wrg_dev_id", id);
+  }
+  return id;
+}
+function hitungKodePro(devId) {
+  const s = String(devId || "").trim().toUpperCase() + ":" + GARAM_PRO;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "PRO-" + (h >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
+}
+function isProAktif() {
+  return localStorage.getItem("wrg_pro_key") === hitungKodePro(getDevId());
+}
+function refreshBadgePro() {
+  const b = document.getElementById("btn-badge-pro");
+  if (!b) return;
+  if (isProAktif()) {
+    b.textContent = "👑 PRO AKTIF";
+    b.style.background = "#16a34a";
+    b.style.color = "#fff";
+  }
+}
+function bukaModalPro() {
+  document.getElementById("pro-dev-id").textContent = getDevId();
+  document.getElementById("modal-pro").style.display = "flex";
+}
+function salinRekBRI() {
+  const rek = "306801034726536";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(rek).then(() => alert("✅ No. Rekening BRI 306801034726536 (a/n Tri Sutrisno) tersalin!"));
+  } else {
+    prompt("Salin No. Rekening BRI:", rek);
+  }
+}
+function konfirmasiProWA() {
+  const devId = getDevId();
+  const namaTk = (typeof tk !== "undefined" && tk.nm) ? tk.nm : "Warung Saya";
+  const pesan = "Halo Admin *DR_JONG CELL*, saya ingin aktivasi *Buku Hutang Versi PRO (Rp 35.000)*.\n\nNama Toko: *" + namaTk + "*\nID Perangkat: *" + devId + "*\n\nBerikut saya lampirkan bukti transfer BRI a/n Tri Sutrisno:";
+  window.open("https://" + "wa.me/6285643485704?text=" + encodeURIComponent(pesan), "_blank");
+}
+function aktivasiPro() {
+  const inp = document.getElementById("inp-kode-pro").value.trim().toUpperCase();
+  if (inp === hitungKodePro(getDevId())) {
+    localStorage.setItem("wrg_pro_key", inp);
+    refreshBadgePro();
+    document.getElementById("modal-pro").style.display = "none";
+    alert("🎉 Selamat! Buku Hutang Versi PRO berhasil diaktifkan permanen!");
+  } else {
+    alert("❌ Kode aktivasi tidak valid untuk ID Perangkat " + getDevId());
+  }
+}
+function buatKodeAdmin() {
+  const d = document.getElementById("adm-dev-in").value.trim().toUpperCase();
+  if (!d) return;
+  const k = hitungKodePro(d);
+  document.getElementById("adm-hasil-kode").innerHTML = "Kode: <u>" + k + "</u><br><button type='button' class='b1 bs' style='margin-top:6px' onclick='navigator.clipboard.writeText("" + k + "").then(()=>alert("Kode tersalin!"))'>📋 Salin Kode</button>";
+}
+
+// Kunci fitur Pro: Maksimal 10 pelanggan di versi Gratis, Sync Sheet & Link Pelanggan khusus Pro
+const _origTambahOrang = window.tambahOrangHutang;
+if (typeof _origTambahOrang === "function") {
+  window.tambahOrangHutang = async function() {
+    const dbNow = JSON.parse(localStorage.getItem("db") || "[]");
+    if (!isProAktif() && dbNow.length >= 10) {
+      alert("⚠️ Versi Gratis dibatasi maksimal 10 pelanggan. Silakan upgrade ke Versi PRO (Rp 35.000 sekali bayar) untuk pelanggan tanpa batas!");
+      bukaModalPro();
+      return;
+    }
+    return _origTambahOrang.apply(this, arguments);
+  };
+}
+
+const _origSyncWarung = window.syncSheetWarung;
+window.syncSheetWarung = async function(mode, silent) {
+  if (!isProAktif()) {
+    if (!silent) {
+      alert("👑 Fitur Sync Google Sheets otomatis khusus Versi PRO (Rp 35.000 sekali bayar).");
+      bukaModalPro();
+    }
+    return;
+  }
+  return _origSyncWarung.apply(this, arguments);
+};
+
+const _origSalinLinkWarung = window.salinLinkPelangganWarung;
+window.salinLinkPelangganWarung = function() {
+  if (!isProAktif()) {
+    alert("👑 Fitur Link Cek Mandiri Pelanggan khusus Versi PRO (Rp 35.000 sekali bayar).");
+    bukaModalPro();
+    return;
+  }
+  return _origSalinLinkWarung.apply(this, arguments);
+};
+
+refreshBadgePro();
+if (window.location.search.includes("admin=drjong")) {
+  document.getElementById("modal-admin-keygen").style.display = "flex";
+}
 </script>
 
 </body></html>
