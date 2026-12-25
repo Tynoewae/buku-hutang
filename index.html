@@ -39,10 +39,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;borde
         <input id="h-baru-hari" type="text" value="30" placeholder="Angka hari / ALL" style="margin-bottom:0;text-align:center;font-weight:bold;color:#38bdf8">
       </div>
       <button class="b2 bf" onclick="tambahOrangHutang()">💾 Buat Buku Hutang</button>
-      <div class="grid" style="margin-top:8px">
-        <button type="button" class="b1 bs" onclick="dlJson()">💾 Backup Data (.json)</button>
-        <label class="b3 bs" style="text-align:center;cursor:pointer;border-radius:10px;padding:8px;font-weight:600;font-size:11.5px">📂 Restore Data<input type="file" accept=".json" style="display:none" onchange="upJson(this)"></label>
-      </div>
     </div>
     <div class="card"><input id="h-cari" oninput="renderListHutang()" placeholder="🔍 Cari nama penghutang..."><div id="list-hutang">Memuat...</div></div><div id="mtab" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99999;padding:12px;overflow-y:auto"><div id="area-pdf" style="background:#1e293b;border-radius:12px;padding:14px;max-width:600px;margin:auto;border:1px solid #38bdf8"><div class="no-print" style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#38bdf8">📊 REKAP PIUTANG</b><button class="br" onclick="mtab.style.display='none'">✖️</button></div><div id="itbl" style="overflow-x:auto;font-size:12px"></div><div class="grid no-print" style="margin-top:10px"><button class="b1 bs" onclick="window.print()">📄 Simpan PDF</button><button class="b2 bs" onclick="waBak()">📲 Kirim WA</button></div></div></div><div class="card no-print"><div style="font-size:11.5px;color:#94a3b8;margin-bottom:6px">💾 CADANGAN SISTEM (UNTUK PINDAH HP)</div><div class="grid"><button class="b1 bs" onclick="dlJson()">⬇️ Backup Data</button><label class="b3 bs" style="cursor:pointer;border-radius:10px;text-align:center;padding:8px">⬆️ Restore Data<input type="file" accept=".json" style="display:none" onchange="upJson(this)"></label></div></div>
   </div>
@@ -89,7 +85,7 @@ const waBak=()=>{const d=JSON.parse(localStorage.getItem("db")||"[]"),t=d.reduce
 const dlJson=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({tk,db:JSON.parse(localStorage.getItem("db")||"[]")})],{type:"application/json"}));a.download="Backup_Hutang_"+new Date().toISOString().slice(0,10)+".json";a.click();};
 const upJson=i=>{const f=i.files;if(!f)return;const r=new FileReader();r.onload=()=>{const o=JSON.parse(r.result);localStorage.setItem("db",JSON.stringify(o.db||o));if(o.tk){tk=o.tk;localStorage.setItem("tk",JSON.stringify(tk));uTk();}loadHutang();alert("✅ Data berhasil dipulihkan!");};r.readAsText(f);};
 function imporFileVcf(i){const f=i.files;if(!f)return;const r=new FileReader();r.onload=()=>{const m=new Map(KONTAK_TERTANAM.map(c=>[c.wa,c.nama]));String(r.result).split(/BEGIN:VCARD/i).forEach(c=>{const n=c.match(/^FN[^:]*:(.*)$/m),t=c.match(/^TEL[^:]*:(.*)$/gm);if(n&&t)t.forEach(x=>{let w=x.split(":").slice(1).join("").replace(/[^0-9]/g,"");if(w.startsWith("0"))w="62"+w.slice(1);if(w.length>=10)m.set(w,n.trim());});});KONTAK_TERTANAM.length=0;m.forEach((nama,wa)=>KONTAK_TERTANAM.push({nama,wa}));localStorage.setItem("kh",JSON.stringify(KONTAK_TERTANAM));alert("✅ "+KONTAK_TERTANAM.length+" kontak!");};r.readAsText(f);}
-window.fetch=async(u,o)=>{let d=JSON.parse(localStorage.getItem("db")||"[]"),b=o&&o.body?JSON.parse(o.body):{},sv=()=>localStorage.setItem("db",JSON.stringify(d));if(u.startsWith("/api/hutang?"))return{json:async()=>({ok:true,list:d})};if(u.endsWith("tambah-orang")){const x={id:"H"+Date.now(),nama:b.nama,wa:b.wa||"",periodeWA:b.periodeWA||"30",saldo:0,riwayat:[]};d.unshift(x);sv();return{json:async()=>({ok:true,data:x})};}if(u.endsWith("edit-orang")){const p=d.find(x=>x.id===b.id);if(p)Object.assign(p,b);sv();return{json:async()=>({ok:true})};}if(u.endsWith("hapus-orang")){d=d.filter(x=>x.id!==b.id);sv();return{json:async()=>({ok:true})};}if(u.endsWith("transaksi")){const i=d.findIndex(x=>x.id===b.id),p=d[i];p.saldo=b.tipe==="BAYAR"?p.saldo-b.nominal:p.saldo+b.nominal;p.riwayat.unshift({idTx:Date.now(),waktu:b.tglCustom||new Date().toLocaleString("id-ID"),tipe:b.tipe,nominal:b.nominal,catatan:b.catatan,sisa:p.saldo});d.splice(i,1);d.unshift(p);sv();return{json:async()=>({ok:true})};}if(u.endsWith("edit-tgl")){const p=d.find(x=>x.id===b.id),t=p?.riwayat.find(r=>r.idTx===b.idTx);if(t){t.waktu=b.waktuBaru;t.catatan=b.catatanBaru;sv();}return{json:async()=>({ok:true})};}if(u.endsWith("hapus-tx")){const p=d.find(x=>x.id===b.id);if(p){p.riwayat=p.riwayat.filter(r=>r.idTx!==b.idTx);let s=0;[...p.riwayat].reverse().forEach(r=>{s=r.tipe==="BAYAR"?s-r.nominal:s+r.nominal;r.sisa=s;});p.saldo=s;sv();}return{json:async()=>({ok:true})};}if(u.endsWith("ringkas")){const p=d.find(x=>x.id===b.id);if(p){p.riwayat=p.saldo===0?[]:[{idTx:Date.now(),waktu:new Date().toLocaleString("id-ID"),tipe:p.saldo>0?"TAMBAH":"BAYAR",nominal:Math.abs(p.saldo),catatan:b.catatan,sisa:p.saldo}];sv();}return{json:async()=>({ok:true})};}if(u.endsWith("kirim-wa")){const p=d.find(x=>x.id===b.id),w=(b.waOverride||p.wa||"").replace(/^0/,"62");window.open("https://wa.me" + w + "?text="+encodeURIComponent("*HUTANG "+tk.nm+"*\nNama: "+p.nama+"\nSisa: Rp "+p.saldo.toLocaleString("id-ID")),"_blank");return{json:async()=>({ok:true,log:"✅ WA dibuka"})};}return{json:async()=>({ok:true})};};
+window.fetch=async(u,o)=>{let d=JSON.parse(localStorage.getItem("db")||"[]"),b=o&&o.body?JSON.parse(o.body):{},sv=()=>localStorage.setItem("db",JSON.stringify(d));if(u.startsWith("/api/hutang?"))return{json:async()=>({ok:true,list:d})};if(u.endsWith("tambah-orang")){const x={id:"H"+Date.now(),nama:b.nama,wa:b.wa||"",periodeWA:b.periodeWA||"30",saldo:0,riwayat:[]};d.unshift(x);sv();return{json:async()=>({ok:true,data:x})};}if(u.endsWith("edit-orang")){const p=d.find(x=>x.id===b.id);if(p)Object.assign(p,b);sv();return{json:async()=>({ok:true})};}if(u.endsWith("hapus-orang")){d=d.filter(x=>x.id!==b.id);sv();return{json:async()=>({ok:true})};}if(u.endsWith("transaksi")){const i=d.findIndex(x=>x.id===b.id),p=d[i];p.saldo=b.tipe==="BAYAR"?p.saldo-b.nominal:p.saldo+b.nominal;p.riwayat.unshift({idTx:Date.now(),waktu:b.tglCustom||new Date().toLocaleString("id-ID"),tipe:b.tipe,nominal:b.nominal,catatan:b.catatan,sisa:p.saldo});d.splice(i,1);d.unshift(p);sv();return{json:async()=>({ok:true})};}if(u.endsWith("edit-tgl")){const p=d.find(x=>x.id===b.id),t=p?.riwayat.find(r=>r.idTx===b.idTx);if(t){t.waktu=b.waktuBaru;t.catatan=b.catatanBaru;sv();}return{json:async()=>({ok:true})};}if(u.endsWith("hapus-tx")){const p=d.find(x=>x.id===b.id);if(p){p.riwayat=p.riwayat.filter(r=>r.idTx!==b.idTx);let s=0;[...p.riwayat].reverse().forEach(r=>{s=r.tipe==="BAYAR"?s-r.nominal:s+r.nominal;r.sisa=s;});p.saldo=s;sv();}return{json:async()=>({ok:true})};}if(u.endsWith("ringkas")){const p=d.find(x=>x.id===b.id);if(p){p.riwayat=p.saldo===0?[]:[{idTx:Date.now(),waktu:new Date().toLocaleString("id-ID"),tipe:p.saldo>0?"TAMBAH":"BAYAR",nominal:Math.abs(p.saldo),catatan:b.catatan,sisa:p.saldo}];sv();}return{json:async()=>({ok:true})};}if(u.endsWith("kirim-wa")){const p=d.find(x=>x.id===b.id),w=(b.waOverride||p.wa||"").replace(/^0/,"62");window.open("https://wa.me/" + w + "?text="+encodeURIComponent("*HUTANG "+tk.nm+"*\nNama: "+p.nama+"\nSisa: Rp "+p.saldo.toLocaleString("id-ID")),"_blank");return{json:async()=>({ok:true,log:"✅ WA dibuka"})};}return{json:async()=>({ok:true})};};
 </script><script>uTk()</script><script>
 let dataHutang=[],aktifHutangId=null;
 async function syncHutangManual() {
@@ -800,7 +796,7 @@ async function hapusStruk(i) {
 </script>
 <!-- END_PREVIEW_HUTANG -->
 
-<script>if(typeof uTk==="function")uTk();</script>
+
 <div id="modal-toko-cloud" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;align-items:center;justify-content:center;padding:14px">
   <div style="background:#1e293b;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:380px;border:1px solid #38bdf8;max-height:90vh;overflow-y:auto">
     <div style="font-size:16px;font-weight:bold;color:#38bdf8;text-align:center;margin-bottom:10px">⚙️ PENGATURAN TOKO & GOOGLE SHEETS</div>
@@ -808,7 +804,6 @@ async function hapusStruk(i) {
     <input id="inp-tk-nm" placeholder="Contoh: Warung Berkah">
     <div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Alamat / No. WA:</div>
     <input id="inp-tk-al" placeholder="Contoh: Jl. Merdeka No. 10 • 0812xxx">
-
     <div style="border-top:1px dashed #475569;margin:10px 0;padding-top:10px">
       <div style="font-size:12.5px;font-weight:bold;color:#4ade80;margin-bottom:4px">☁️ Sambung Google Sheets Sendiri (Opsional)</div>
       <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;line-height:1.4">
@@ -817,142 +812,21 @@ async function hapusStruk(i) {
         3. Klik <b>Terapkan &gt; Deployment baru &gt; Web App (Akses: Siapa saja)</b>, lalu tempel URL-nya di bawah ini:
       </div>
       <button type="button" class="b3 bf" style="margin-bottom:8px" onclick="salinKodeGASWarung()">📋 Salin Kode Apps Script</button>
-      <input id="inp-tk-gas" placeholder="Tempel URL Web App (https://google.com)">
+      <input id="inp-tk-gas" placeholder="Tempel URL Web App (/exec)...">
       <div class="grid" style="margin-top:4px">
         <button type="button" class="b2 bs" onclick="syncSheetWarung('push')">⬆️ Kirim ke Sheet</button>
         <button type="button" class="b1 bs" onclick="syncSheetWarung('pull')">⬇️ Tarik dari Sheet</button>
       </div>
       <div id="st-gas-warung" style="font-size:11.5px;color:#fbbf24;margin-top:6px;text-align:center"></div>
     </div>
-
     <div class="grid" style="margin-top:12px">
       <button type="button" class="br" style="padding:10px" onclick="document.getElementById('modal-toko-cloud').style.display='none'">✖️ Tutup</button>
       <button type="button" class="b2" style="padding:10px" onclick="simpanPengaturanToko()">💾 Simpan</button>
     </div>
   </div>
 </div>
-
 <script>
-const KODE_GAS_WARUNG = `function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (e && e.parameter && e.parameter.page === "hutang") {
-    var html = HtmlService.createHtmlOutput(getHtmlPelanggan(e.parameter.id || ""));
-    return html.setTitle("Catatan Mutasi Hutang").addMetaTag("viewport", "width=device-width, initial-scale=1").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  }
-  var sh = ss.getSheetByName("Backup_JSON");
-  if (!sh) return ContentService.createTextOutput(JSON.stringify({ok:true, db:[]})).setMimeType(ContentService.MimeType.JSON);
-  var raw = sh.getRange("A1").getValue() || "[]";
-  return ContentService.createTextOutput(JSON.stringify({ok:true, db:JSON.parse(raw)})).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var body = JSON.parse(e.postData.contents);
-  var tk = body.tk || { nm: "CATATAN HUTANG", al: "" };
-  var db = body.db || [];
-  var sh = ss.getSheetByName("Hutang") || ss.insertSheet("Hutang");
-  sh.clearContents();
-  sh.appendRow(["Waktu", "Nama", "WA", "Saldo", "Riwayat Terakhir", "ID"]);
-  if (db.length) {
-    var rows = db.map(function(p) {
-      var last = (p.riwayat && p.riwayat.length) ? (p.riwayat[0].tipe + " Rp " + p.riwayat[0].nominal + " (" + (p.riwayat[0].catatan || "-") + ")") : "LUNAS";
-      return [new Date().toLocaleString("id-ID"), p.nama, p.wa || "-", p.saldo, last, p.id];
-    });
-    sh.getRange(2, 1, rows.length, 6).setValues(rows);
-  }
-  var shB = ss.getSheetByName("Backup_JSON") || ss.insertSheet("Backup_JSON");
-  shB.getRange("A1").setValue(JSON.stringify(db));
-  shB.getRange("B1").setValue(JSON.stringify(tk));
-  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
-}
-
-function getHtmlPelanggan(targetId) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var shB = ss.getSheetByName("Backup_JSON");
-  var db = shB ? JSON.parse(shB.getRange("A1").getValue() || "[]") : [];
-  var tk = shB ? JSON.parse(shB.getRange("B1").getValue() || '{"nm":"CATATAN HUTANG","al":""}') : { nm: "CATATAN HUTANG", al: "" };
-  var p = db.filter(function(x) { return String(x.id) === String(targetId); })[0];
-  var fmt = function(n) { return "Rp " + String(Math.abs(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
-
-  if (!p) {
-    return "<body style='background:#0f172a;color:#fff;font-family:sans-serif;text-align:center;padding:40px'><h3>Data pelanggan tidak ditemukan atau link salah.</h3><script>
-function salinLinkPelangganWarung() {
-  if (!tk || !tk.gas) {
-    alert("⚠️ Sambungkan URL Web App Google Sheets Anda dulu di menu ⚙️ Toko (bagian atas) agar fitur link pelanggan aktif!");
-    if (typeof sTk === "function") sTk();
-    return;
-  }
-  const p = dataHutang.find(x => x.id === aktifHutangId);
-  if (!p) return;
-  const sep = tk.gas.includes("?") ? "&" : "?";
-  const link = tk.gas + sep + "page=hutang&id=" + encodeURIComponent(p.id);
-  const pesan = "Halo *" + p.nama + "*, berikut link untuk melihat catatan mutasi hutang/deposit Anda di *" + (tk.nm || "Toko Kami") + "* secara langsung kapan saja:\n\n" + link;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(pesan).then(() => alert("✅ Link & pesan untuk " + p.nama + " tersalin! Tinggal tempel (Paste) di WA pelanggan."));
-  } else {
-    prompt("Salin link pelanggan:", link);
-  }
-}
-</script>
-</body>";
-  }
-
-  var s = Number(p.saldo || 0);
-  var isDep = s < 0, isLunas = s === 0;
-  var bg = isDep ? "#0284c7" : (isLunas ? "#16a34a" : "#dc2626");
-  var lbl = isDep ? "SALDO DEPOSIT" : (isLunas ? "STATUS: LUNAS" : "TOTAL SISA HUTANG");
-
-  var itemsHtml = "";
-  var riw = p.riwayat || [];
-  if (!riw.length) {
-    itemsHtml = "<div style='background:#0f172a;padding:12px;border-radius:10px;text-align:center;color:#94a3b8;font-size:13px'>Belum ada riwayat mutasi aktif (Saldo Rp 0).</div>";
-  } else {
-    riw.forEach(function(r) {
-      var isB = r.tipe === "BAYAR";
-      var tgl = String(r.waktu || "-").split(",")[0];
-      itemsHtml += "<div style='background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;margin-bottom:8px'>" +
-        "<div style='display:flex;justify-content:space-between;font-weight:bold;font-size:13.5px'>" +
-        "<span>" + tgl + "</span>" +
-        "<span style='color:" + (isB ? "#4ade80" : "#f87171") + "'>" + r.tipe + " (" + (isB ? "-" : "+") + fmt(r.nominal) + ")</span></div>" +
-        (r.catatan ? "<div style='font-size:12px;color:#e2e8f0;margin-top:4px;font-style:italic'>Catatan: " + r.catatan + "</div>" : "") +
-        "<div style='font-size:12px;color:#94a3b8;margin-top:4px;text-align:right'>Posisi: <b>" + (Number(r.sisa) < 0 ? "Deposit " : "") + fmt(r.sisa) + "</b></div></div>";
-    });
-  }
-
-  return "<!DOCTYPE html><html><body style='margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;padding:14px'>" +
-    "<div style='max-width:480px;margin:auto;background:#1e293b;border-radius:14px;overflow:hidden;border:1px solid #334155'>" +
-    "<div style='background:linear-gradient(135deg,#1e293b,#0284c7);padding:16px;text-align:center;border-bottom:2px solid #facc15'>" +
-    "<h2 style='margin:0;font-size:19px;color:#facc15'>" + tk.nm + "</h2>" +
-    "<p style='margin:4px 0 0;font-size:12px;color:#e0f2fe'>" + (tk.al || "") + "</p></div>" +
-    "<div style='padding:14px'>" +
-    "<div style='text-align:center;margin-bottom:10px'><div style='font-size:11.5px;color:#94a3b8'>Pelanggan</div><div style='font-size:18px;font-weight:bold'>" + p.nama + "</div></div>" +
-    "<div style='padding:14px;border-radius:10px;text-align:center;margin-bottom:14px;border:2px solid " + bg + ";background:rgba(255,255,255,0.05)'>" +
-    "<div style='font-size:11px'>" + lbl + "</div><div style='font-size:26px;font-weight:900;margin-top:2px'>" + fmt(s) + "</div></div>" +
-    "<div style='font-size:12px;font-weight:bold;color:#94a3b8;margin-bottom:8px'>📜 RIWAYAT MUTASI (" + riw.length + ")</div>" +
-    itemsHtml +
-    "<div style='text-align:center;margin-top:16px;padding-top:12px;border-top:1px dashed #334155;font-size:12.5px;color:#cbd5e1'>🙏 <b>Terima kasih untuk kepercayaan yang diberikan kepada kami.</b></div>" +
-    "</div></div><script>
-function salinLinkPelangganWarung() {
-  if (!tk || !tk.gas) {
-    alert("⚠️ Sambungkan URL Web App Google Sheets Anda dulu di menu ⚙️ Toko (bagian atas) agar fitur link pelanggan aktif!");
-    if (typeof sTk === "function") sTk();
-    return;
-  }
-  const p = dataHutang.find(x => x.id === aktifHutangId);
-  if (!p) return;
-  const sep = tk.gas.includes("?") ? "&" : "?";
-  const link = tk.gas + sep + "page=hutang&id=" + encodeURIComponent(p.id);
-  const pesan = "Halo *" + p.nama + "*, berikut link untuk melihat catatan mutasi hutang/deposit Anda di *" + (tk.nm || "Toko Kami") + "* secara langsung kapan saja:\n\n" + link;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(pesan).then(() => alert("✅ Link & pesan untuk " + p.nama + " tersalin! Tinggal tempel (Paste) di WA pelanggan."));
-  } else {
-    prompt("Salin link pelanggan:", link);
-  }
-}
-</script>
-</body></html>";
-}`;
-
+const KODE_GAS_WARUNG = atob("ZnVuY3Rpb24gZG9HZXQoZSkgewogIHZhciBzcyA9IFNwcmVhZHNoZWV0QXBwLmdldEFjdGl2ZVNwcmVhZHNoZWV0KCk7CiAgaWYgKGUgJiYgZS5wYXJhbWV0ZXIgJiYgZS5wYXJhbWV0ZXIucGFnZSA9PT0gImh1dGFuZyIpIHsKICAgIHZhciBodG1sID0gSHRtbFNlcnZpY2UuY3JlYXRlSHRtbE91dHB1dChnZXRIdG1sUGVsYW5nZ2FuKGUucGFyYW1ldGVyLmlkIHx8ICIiKSk7CiAgICByZXR1cm4gaHRtbC5zZXRUaXRsZSgiQ2F0YXRhbiBNdXRhc2kgSHV0YW5nIikuYWRkTWV0YVRhZygidmlld3BvcnQiLCAid2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEiKS5zZXRYRnJhbWVPcHRpb25zTW9kZShIdG1sU2VydmljZS5YRnJhbWVPcHRpb25zTW9kZS5BTExPV0FMTCk7CiAgfQogIHZhciBzaCA9IHNzLmdldFNoZWV0QnlOYW1lKCJCYWNrdXBfSlNPTiIpOwogIGlmICghc2gpIHJldHVybiBDb250ZW50U2VydmljZS5jcmVhdGVUZXh0T3V0cHV0KEpTT04uc3RyaW5naWZ5KHtvazp0cnVlLCBkYjpbXX0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKICB2YXIgcmF3ID0gc2guZ2V0UmFuZ2UoIkExIikuZ2V0VmFsdWUoKSB8fCAiW10iOwogIHJldHVybiBDb250ZW50U2VydmljZS5jcmVhdGVUZXh0T3V0cHV0KEpTT04uc3RyaW5naWZ5KHtvazp0cnVlLCBkYjpKU09OLnBhcnNlKHJhdyl9KSkuc2V0TWltZVR5cGUoQ29udGVudFNlcnZpY2UuTWltZVR5cGUuSlNPTik7Cn0KCmZ1bmN0aW9uIGRvUG9zdChlKSB7CiAgdmFyIHNzID0gU3ByZWFkc2hlZXRBcHAuZ2V0QWN0aXZlU3ByZWFkc2hlZXQoKTsKICB2YXIgYm9keSA9IEpTT04ucGFyc2UoZS5wb3N0RGF0YS5jb250ZW50cyk7CiAgdmFyIHRrID0gYm9keS50ayB8fCB7IG5tOiAiQ0FUQVRBTiBIVVRBTkciLCBhbDogIiIgfTsKICB2YXIgZGIgPSBib2R5LmRiIHx8IFtdOwogIHZhciBzaCA9IHNzLmdldFNoZWV0QnlOYW1lKCJIdXRhbmciKSB8fCBzcy5pbnNlcnRTaGVldCgiSHV0YW5nIik7CiAgc2guY2xlYXJDb250ZW50cygpOwogIHNoLmFwcGVuZFJvdyhbIldha3R1IiwgIk5hbWEiLCAiV0EiLCAiU2FsZG8iLCAiUml3YXlhdCBUZXJha2hpciIsICJJRCJdKTsKICBpZiAoZGIubGVuZ3RoKSB7CiAgICB2YXIgcm93cyA9IGRiLm1hcChmdW5jdGlvbihwKSB7CiAgICAgIHZhciBsYXN0ID0gKHAucml3YXlhdCAmJiBwLnJpd2F5YXQubGVuZ3RoKSA/IChwLnJpd2F5YXRbMF0udGlwZSArICIgUnAgIiArIHAucml3YXlhdFswXS5ub21pbmFsICsgIiAoIiArIChwLnJpd2F5YXRbMF0uY2F0YXRhbiB8fCAiLSIpICsgIikiKSA6ICJMVU5BUyI7CiAgICAgIHJldHVybiBbbmV3IERhdGUoKS50b0xvY2FsZVN0cmluZygiaWQtSUQiKSwgcC5uYW1hLCBwLndhIHx8ICItIiwgcC5zYWxkbywgbGFzdCwgcC5pZF07CiAgICB9KTsKICAgIHNoLmdldFJhbmdlKDIsIDEsIHJvd3MubGVuZ3RoLCA2KS5zZXRWYWx1ZXMocm93cyk7CiAgfQogIHZhciBzaEIgPSBzcy5nZXRTaGVldEJ5TmFtZSgiQmFja3VwX0pTT04iKSB8fCBzcy5pbnNlcnRTaGVldCgiQmFja3VwX0pTT04iKTsKICBzaEIuZ2V0UmFuZ2UoIkExIikuc2V0VmFsdWUoSlNPTi5zdHJpbmdpZnkoZGIpKTsKICBzaEIuZ2V0UmFuZ2UoIkIxIikuc2V0VmFsdWUoSlNPTi5zdHJpbmdpZnkodGspKTsKICByZXR1cm4gQ29udGVudFNlcnZpY2UuY3JlYXRlVGV4dE91dHB1dChKU09OLnN0cmluZ2lmeSh7b2s6dHJ1ZX0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKfQoKZnVuY3Rpb24gZ2V0SHRtbFBlbGFuZ2dhbih0YXJnZXRJZCkgewogIHZhciBzcyA9IFNwcmVhZHNoZWV0QXBwLmdldEFjdGl2ZVNwcmVhZHNoZWV0KCk7CiAgdmFyIHNoQiA9IHNzLmdldFNoZWV0QnlOYW1lKCJCYWNrdXBfSlNPTiIpOwogIHZhciBkYiA9IHNoQiA/IEpTT04ucGFyc2Uoc2hCLmdldFJhbmdlKCJBMSIpLmdldFZhbHVlKCkgfHwgIltdIikgOiBbXTsKICB2YXIgdGsgPSBzaEIgPyBKU09OLnBhcnNlKHNoQi5nZXRSYW5nZSgiQjEiKS5nZXRWYWx1ZSgpIHx8ICd7Im5tIjoiQ0FUQVRBTiBIVVRBTkciLCJhbCI6IiJ9JykgOiB7IG5tOiAiQ0FUQVRBTiBIVVRBTkciLCBhbDogIiIgfTsKICB2YXIgcCA9IGRiLmZpbHRlcihmdW5jdGlvbih4KSB7IHJldHVybiBTdHJpbmcoeC5pZCkgPT09IFN0cmluZyh0YXJnZXRJZCk7IH0pWzBdOwogIHZhciBmbXQgPSBmdW5jdGlvbihuKSB7IHJldHVybiAiUnAgIiArIFN0cmluZyhNYXRoLmFicyhOdW1iZXIobiB8fCAwKSkpLnJlcGxhY2UoL1xCKD89KFxkezN9KSsoPyFcZCkpL2csICIuIik7IH07CiAgaWYgKCFwKSByZXR1cm4gIjxib2R5IHN0eWxlPSdiYWNrZ3JvdW5kOiMwZjE3MmE7Y29sb3I6I2ZmZjtmb250LWZhbWlseTpzYW5zLXNlcmlmO3RleHQtYWxpZ246Y2VudGVyO3BhZGRpbmc6NDBweCc+PGgzPkRhdGEgdGlkYWsgZGl0ZW11a2FuLjwvaDM+PC9ib2R5PiI7CgogIHZhciBzID0gTnVtYmVyKHAuc2FsZG8gfHwgMCksIGlzRGVwID0gcyA8IDAsIGlzTHVuYXMgPSBzID09PSAwOwogIHZhciBiZyA9IGlzRGVwID8gIiMwMjg0YzciIDogKGlzTHVuYXMgPyAiIzE2YTM0YSIgOiAiI2RjMjYyNiIpOwogIHZhciBsYmwgPSBpc0RlcCA/ICJTQUxETyBERVBPU0lUIiA6IChpc0x1bmFzID8gIlNUQVRVUzogTFVOQVMiIDogIlRPVEFMIFNJU0EgSFVUQU5HIik7CiAgdmFyIGl0ZW1zSHRtbCA9ICIiLCByaXcgPSBwLnJpd2F5YXQgfHwgW107CiAgaWYgKCFyaXcubGVuZ3RoKSB7CiAgICBpdGVtc0h0bWwgPSAiPGRpdiBzdHlsZT0nYmFja2dyb3VuZDojMGYxNzJhO3BhZGRpbmc6MTJweDtib3JkZXItcmFkaXVzOjEwcHg7dGV4dC1hbGlnbjpjZW50ZXI7Y29sb3I6Izk0YTNiODtmb250LXNpemU6MTNweCc+QmVsdW0gYWRhIHJpd2F5YXQgbXV0YXNpIGFrdGlmIChTYWxkbyBScCAwKS48L2Rpdj4iOwogIH0gZWxzZSB7CiAgICByaXcuZm9yRWFjaChmdW5jdGlvbihyKSB7CiAgICAgIHZhciBpc0IgPSByLnRpcGUgPT09ICJCQVlBUiIsIHRnbCA9IFN0cmluZyhyLndha3R1IHx8ICItIikuc3BsaXQoIiwiKVswXTsKICAgICAgaXRlbXNIdG1sICs9ICI8ZGl2IHN0eWxlPSdiYWNrZ3JvdW5kOiMwZjE3MmE7Ym9yZGVyOjFweCBzb2xpZCAjMzM0MTU1O2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjEwcHggMTJweDttYXJnaW4tYm90dG9tOjhweCc+IiArCiAgICAgICAgIjxkaXYgc3R5bGU9J2Rpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2Vlbjtmb250LXdlaWdodDpib2xkO2ZvbnQtc2l6ZToxMy41cHgnPjxzcGFuPiIgKyB0Z2wgKyAiPC9zcGFuPiIgKwogICAgICAgICI8c3BhbiBzdHlsZT0nY29sb3I6IiArIChpc0IgPyAiIzRhZGU4MCIgOiAiI2Y4NzE3MSIpICsgIic+IiArIHIudGlwZSArICIgKCIgKyAoaXNCID8gIi0iIDogIisiKSArIGZtdChyLm5vbWluYWwpICsgIik8L3NwYW4+PC9kaXY+IiArCiAgICAgICAgKHIuY2F0YXRhbiA/ICI8ZGl2IHN0eWxlPSdmb250LXNpemU6MTJweDtjb2xvcjojZTJlOGYwO21hcmdpbi10b3A6NHB4O2ZvbnQtc3R5bGU6aXRhbGljJz5DYXRhdGFuOiAiICsgci5jYXRhdGFuICsgIjwvZGl2PiIgOiAiIikgKwogICAgICAgICI8ZGl2IHN0eWxlPSdmb250LXNpemU6MTJweDtjb2xvcjojOTRhM2I4O21hcmdpbi10b3A6NHB4O3RleHQtYWxpZ246cmlnaHQnPlBvc2lzaTogPGI+IiArIChOdW1iZXIoci5zaXNhKSA8IDAgPyAiRGVwb3NpdCAiIDogIiIpICsgZm10KHIuc2lzYSkgKyAiPC9iPjwvZGl2PjwvZGl2PiI7CiAgICB9KTsKICB9CiAgcmV0dXJuICI8IURPQ1RZUEUgaHRtbD48aHRtbD48Ym9keSBzdHlsZT0nbWFyZ2luOjA7YmFja2dyb3VuZDojMGYxNzJhO2NvbG9yOiNmOGZhZmM7Zm9udC1mYW1pbHk6c3lzdGVtLXVpLHNhbnMtc2VyaWY7cGFkZGluZzoxNHB4Jz4iICsKICAgICI8ZGl2IHN0eWxlPSdtYXgtd2lkdGg6NDgwcHg7bWFyZ2luOmF1dG87YmFja2dyb3VuZDojMWUyOTNiO2JvcmRlci1yYWRpdXM6MTRweDtvdmVyZmxvdzpoaWRkZW47Ym9yZGVyOjFweCBzb2xpZCAjMzM0MTU1Jz4iICsKICAgICI8ZGl2IHN0eWxlPSdiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCgxMzVkZWcsIzFlMjkzYiwjMDI4NGM3KTtwYWRkaW5nOjE2cHg7dGV4dC1hbGlnbjpjZW50ZXI7Ym9yZGVyLWJvdHRvbToycHggc29saWQgI2ZhY2MxNSc+IiArCiAgICAiPGgyIHN0eWxlPSdtYXJnaW46MDtmb250LXNpemU6MTlweDtjb2xvcjojZmFjYzE1Jz4iICsgdGsubm0gKyAiPC9oMj48cCBzdHlsZT0nbWFyZ2luOjRweCAwIDA7Zm9udC1zaXplOjEycHg7Y29sb3I6I2UwZjJmZSc+IiArICh0ay5hbCB8fCAiIikgKyAiPC9wPjwvZGl2PiIgKwogICAgIjxkaXYgc3R5bGU9J3BhZGRpbmc6MTRweCc+PGRpdiBzdHlsZT0ndGV4dC1hbGlnbjpjZW50ZXI7bWFyZ2luLWJvdHRvbToxMHB4Jz48ZGl2IHN0eWxlPSdmb250LXNpemU6MTEuNXB4O2NvbG9yOiM5NGEzYjgnPlBlbGFuZ2dhbjwvZGl2PjxkaXYgc3R5bGU9J2ZvbnQtc2l6ZToxOHB4O2ZvbnQtd2VpZ2h0OmJvbGQnPiIgKyBwLm5hbWEgKyAiPC9kaXY+PC9kaXY+IiArCiAgICAiPGRpdiBzdHlsZT0ncGFkZGluZzoxNHB4O2JvcmRlci1yYWRpdXM6MTBweDt0ZXh0LWFsaWduOmNlbnRlcjttYXJnaW4tYm90dG9tOjE0cHg7Ym9yZGVyOjJweCBzb2xpZCAiICsgYmcgKyAiO2JhY2tncm91bmQ6cmdiYSgyNTUsMjU1LDI1NSwwLjA1KSc+IiArCiAgICAiPGRpdiBzdHlsZT0nZm9udC1zaXplOjExcHgnPiIgKyBsYmwgKyAiPC9kaXY+PGRpdiBzdHlsZT0nZm9udC1zaXplOjI2cHg7Zm9udC13ZWlnaHQ6OTAwO21hcmdpbi10b3A6MnB4Jz4iICsgZm10KHMpICsgIjwvZGl2PjwvZGl2PiIgKwogICAgIjxkaXYgc3R5bGU9J2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OmJvbGQ7Y29sb3I6Izk0YTNiODttYXJnaW4tYm90dG9tOjhweCc+8J+TnCBSSVdBWUFUIE1VVEFTSSAoIiArIHJpdy5sZW5ndGggKyAiKTwvZGl2PiIgKyBpdGVtc0h0bWwgKwogICAgIjxkaXYgc3R5bGU9J3RleHQtYWxpZ246Y2VudGVyO21hcmdpbi10b3A6MTZweDtwYWRkaW5nLXRvcDoxMnB4O2JvcmRlci10b3A6MXB4IGRhc2hlZCAjMzM0MTU1O2ZvbnQtc2l6ZToxMi41cHg7Y29sb3I6I2NiZDVlMSc+8J+ZjyA8Yj5UZXJpbWEga2FzaWggdW50dWsga2VwZXJjYXlhYW4geWFuZyBkaWJlcmlrYW4ga2VwYWRhIGthbWkuPC9iPjwvZGl2PjwvZGl2PjwvZGl2PjwvYm9keT48L2h0bWw+IjsKfQo=");
 window.sTk = function() {
   document.getElementById("inp-tk-nm").value = tk.nm || "";
   document.getElementById("inp-tk-al").value = tk.al || "";
@@ -960,7 +834,6 @@ window.sTk = function() {
   document.getElementById("st-gas-warung").textContent = "";
   document.getElementById("modal-toko-cloud").style.display = "flex";
 };
-
 window.simpanPengaturanToko = function() {
   const nm = document.getElementById("inp-tk-nm").value.trim() || "BUKU HUTANG";
   const al = document.getElementById("inp-tk-al").value.trim();
@@ -971,7 +844,6 @@ window.simpanPengaturanToko = function() {
   document.getElementById("modal-toko-cloud").style.display = "none";
   if (gas) syncSheetWarung("push", true);
 };
-
 window.salinKodeGASWarung = function() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(KODE_GAS_WARUNG).then(() => alert("✅ Kode Apps Script tersalin! Silakan tempel (Paste) di Google Apps Script Anda."));
@@ -979,7 +851,6 @@ window.salinKodeGASWarung = function() {
     prompt("Salin kode di bawah ini:", KODE_GAS_WARUNG);
   }
 };
-
 window.syncSheetWarung = async function(mode, silent) {
   const url = (document.getElementById("inp-tk-gas")?.value || tk.gas || "").trim();
   const st = document.getElementById("st-gas-warung");
@@ -988,12 +859,7 @@ window.syncSheetWarung = async function(mode, silent) {
   try {
     if (mode === "push") {
       const db = JSON.parse(localStorage.getItem("db") || "[]");
-      await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ tk, db }),
-        redirect: "follow"
-      });
+      await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ tk, db }), redirect: "follow" });
       if (st) st.textContent = "✅ Berhasil tersimpan ke Google Sheets!";
       if (!silent) alert("✅ Data berhasil dikirim ke Google Sheets!");
     } else {
@@ -1010,19 +876,6 @@ window.syncSheetWarung = async function(mode, silent) {
     if (!silent) alert("❌ Gagal terhubung ke Google Sheets: " + e.message);
   }
 };
-
-// Auto-sync latar belakang tiap kali localStorage "db" diperbarui (jika URL GAS terpasang)
-const _origSetItem = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function(k, v) {
-  _origSetItem(k, v);
-  if (k === "db" && tk && tk.gas) {
-    clearTimeout(window._tmSyncWarung);
-    window._tmSyncWarung = setTimeout(() => syncSheetWarung("push", true), 800);
-  }
-};
-</script>
-
-<script>
 function salinLinkPelangganWarung() {
   if (!tk || !tk.gas) {
     alert("⚠️ Sambungkan URL Web App Google Sheets Anda dulu di menu ⚙️ Toko (bagian atas) agar fitur link pelanggan aktif!");
@@ -1040,5 +893,16 @@ function salinLinkPelangganWarung() {
     prompt("Salin link pelanggan:", link);
   }
 }
+const _origSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(k, v) {
+  _origSetItem(k, v);
+  if (k === "db" && tk && tk.gas) {
+    clearTimeout(window._tmSyncWarung);
+    window._tmSyncWarung = setTimeout(() => syncSheetWarung("push", true), 800);
+  }
+};
+if (typeof uTk === "function") uTk();
+if (typeof loadHutang === "function") loadHutang();
 </script>
+
 </body></html>
