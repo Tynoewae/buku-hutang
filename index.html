@@ -800,4 +800,132 @@ async function hapusStruk(i) {
 </script>
 <!-- END_PREVIEW_HUTANG -->
 
-<script>if(typeof uTk==="function")uTk();</script></body></html>
+<script>if(typeof uTk==="function")uTk();</script>
+<div id="modal-toko-cloud" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#1e293b;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:380px;border:1px solid #38bdf8;max-height:90vh;overflow-y:auto">
+    <div style="font-size:16px;font-weight:bold;color:#38bdf8;text-align:center;margin-bottom:10px">⚙️ PENGATURAN TOKO & GOOGLE SHEETS</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Nama Warung / Toko:</div>
+    <input id="inp-tk-nm" placeholder="Contoh: Warung Berkah">
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Alamat / No. WA:</div>
+    <input id="inp-tk-al" placeholder="Contoh: Jl. Merdeka No. 10 • 0812xxx">
+
+    <div style="border-top:1px dashed #475569;margin:10px 0;padding-top:10px">
+      <div style="font-size:12.5px;font-weight:bold;color:#4ade80;margin-bottom:4px">☁️ Sambung Google Sheets Sendiri (Opsional)</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;line-height:1.4">
+        1. Buat Google Sheets baru &gt; <b>Ekstensi &gt; Apps Script</b>.<br>
+        2. Klik tombol di bawah, lalu tempel (Paste) kodenya ke Apps Script.<br>
+        3. Klik <b>Terapkan &gt; Deployment baru &gt; Web App (Akses: Siapa saja)</b>, lalu tempel URL-nya di bawah ini:
+      </div>
+      <button type="button" class="b3 bf" style="margin-bottom:8px" onclick="salinKodeGASWarung()">📋 Salin Kode Apps Script</button>
+      <input id="inp-tk-gas" placeholder="Tempel URL Web App (https://google.com)">
+      <div class="grid" style="margin-top:4px">
+        <button type="button" class="b2 bs" onclick="syncSheetWarung('push')">⬆️ Kirim ke Sheet</button>
+        <button type="button" class="b1 bs" onclick="syncSheetWarung('pull')">⬇️ Tarik dari Sheet</button>
+      </div>
+      <div id="st-gas-warung" style="font-size:11.5px;color:#fbbf24;margin-top:6px;text-align:center"></div>
+    </div>
+
+    <div class="grid" style="margin-top:12px">
+      <button type="button" class="br" style="padding:10px" onclick="document.getElementById('modal-toko-cloud').style.display='none'">✖️ Tutup</button>
+      <button type="button" class="b2" style="padding:10px" onclick="simpanPengaturanToko()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KODE_GAS_WARUNG = `function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName("Backup_JSON");
+  if (!sh) return ContentService.createTextOutput(JSON.stringify({ok:true, db:[]})).setMimeType(ContentService.MimeType.JSON);
+  var raw = sh.getRange("A1").getValue() || "[]";
+  return ContentService.createTextOutput(JSON.stringify({ok:true, db:JSON.parse(raw)})).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var body = JSON.parse(e.postData.contents);
+  var sh = ss.getSheetByName("Hutang") || ss.insertSheet("Hutang");
+  sh.clearContents();
+  sh.appendRow(["Waktu", "Nama", "WA", "Saldo", "Riwayat Terakhir"]);
+  var db = body.db || [];
+  if (db.length) {
+    var rows = db.map(function(p) {
+      var last = (p.riwayat && p.riwayat.length) ? (p.riwayat[0].tipe + " Rp " + p.riwayat[0].nominal + " (" + (p.riwayat[0].catatan || "-") + ")") : "-";
+      return [new Date().toLocaleString("id-ID"), p.nama, p.wa || "-", p.saldo, last];
+    });
+    sh.getRange(2, 1, rows.length, 5).setValues(rows);
+  }
+  var shB = ss.getSheetByName("Backup_JSON") || ss.insertSheet("Backup_JSON");
+  shB.getRange("A1").setValue(JSON.stringify(db));
+  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+window.sTk = function() {
+  document.getElementById("inp-tk-nm").value = tk.nm || "";
+  document.getElementById("inp-tk-al").value = tk.al || "";
+  document.getElementById("inp-tk-gas").value = tk.gas || "";
+  document.getElementById("st-gas-warung").textContent = "";
+  document.getElementById("modal-toko-cloud").style.display = "flex";
+};
+
+window.simpanPengaturanToko = function() {
+  const nm = document.getElementById("inp-tk-nm").value.trim() || "BUKU HUTANG";
+  const al = document.getElementById("inp-tk-al").value.trim();
+  const gas = document.getElementById("inp-tk-gas").value.trim();
+  tk = { nm, al, gas };
+  localStorage.setItem("tk", JSON.stringify(tk));
+  if (typeof uTk === "function") uTk();
+  document.getElementById("modal-toko-cloud").style.display = "none";
+  if (gas) syncSheetWarung("push", true);
+};
+
+window.salinKodeGASWarung = function() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(KODE_GAS_WARUNG).then(() => alert("✅ Kode Apps Script tersalin! Silakan tempel (Paste) di Google Apps Script Anda."));
+  } else {
+    prompt("Salin kode di bawah ini:", KODE_GAS_WARUNG);
+  }
+};
+
+window.syncSheetWarung = async function(mode, silent) {
+  const url = (document.getElementById("inp-tk-gas")?.value || tk.gas || "").trim();
+  const st = document.getElementById("st-gas-warung");
+  if (!url) { if (!silent) alert("⚠️ Isi URL Web App Google Sheets terlebih dahulu!"); return; }
+  if (st) st.textContent = mode === "push" ? "⏳ Mengirim data ke Google Sheets..." : "⏳ Menarik data dari Google Sheets...";
+  try {
+    if (mode === "push") {
+      const db = JSON.parse(localStorage.getItem("db") || "[]");
+      await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ tk, db }),
+        redirect: "follow"
+      });
+      if (st) st.textContent = "✅ Berhasil tersimpan ke Google Sheets!";
+      if (!silent) alert("✅ Data berhasil dikirim ke Google Sheets!");
+    } else {
+      const r = await (await fetch(url)).json();
+      if (r && r.ok && Array.isArray(r.db)) {
+        localStorage.setItem("db", JSON.stringify(r.db));
+        if (typeof loadHutang === "function") loadHutang();
+        if (st) st.textContent = "✅ Berhasil menarik " + r.db.length + " data dari Sheet!";
+        alert("✅ Berhasil memulihkan " + r.db.length + " data pelanggan dari Google Sheets!");
+      }
+    }
+  } catch (e) {
+    if (st) st.textContent = "❌ Gagal: " + e.message;
+    if (!silent) alert("❌ Gagal terhubung ke Google Sheets: " + e.message);
+  }
+};
+
+// Auto-sync latar belakang tiap kali localStorage "db" diperbarui (jika URL GAS terpasang)
+const _origSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(k, v) {
+  _origSetItem(k, v);
+  if (k === "db" && tk && tk.gas) {
+    clearTimeout(window._tmSyncWarung);
+    window._tmSyncWarung = setTimeout(() => syncSheetWarung("push", true), 800);
+  }
+};
+</script>
+
+</body></html>
