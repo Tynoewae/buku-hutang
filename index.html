@@ -73,7 +73,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;borde
       </div>
     </div>
     <div class="card">
-      <div class="grid" style="margin-bottom:10px"><button class="b2" onclick="waHutang()">📲 Kirim WA</button><button class="b3" onclick="cetakStrukHutang()">🖨️ Cetak 58mm</button></div>
+      <div class="grid" style="margin-bottom:10px"><button class="b2" onclick="waHutang()">📲 Kirim WA</button><button class="b3" onclick="cetakStrukHutang()">🖨️ Cetak 58mm</button></div><button type="button" class="b1 bf" style="margin-bottom:10px" onclick="salinLinkPelangganWarung()">🔗 Salin Link Cek Mandiri Pelanggan</button>
       <div id="st-wa-hutang" style="display:none;font-size:12px;color:#4ade80;margin-bottom:8px"></div>
       <div style="font-size:12.5px;font-weight:bold;color:#94a3b8;margin-bottom:6px">📜 RIWAYAT MUTASI</div>
       <div id="hc-riwayat">Belum ada mutasi.</div>
@@ -835,28 +835,122 @@ async function hapusStruk(i) {
 <script>
 const KODE_GAS_WARUNG = `function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (e && e.parameter && e.parameter.page === "hutang") {
+    var html = HtmlService.createHtmlOutput(getHtmlPelanggan(e.parameter.id || ""));
+    return html.setTitle("Catatan Mutasi Hutang").addMetaTag("viewport", "width=device-width, initial-scale=1").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   var sh = ss.getSheetByName("Backup_JSON");
   if (!sh) return ContentService.createTextOutput(JSON.stringify({ok:true, db:[]})).setMimeType(ContentService.MimeType.JSON);
   var raw = sh.getRange("A1").getValue() || "[]";
   return ContentService.createTextOutput(JSON.stringify({ok:true, db:JSON.parse(raw)})).setMimeType(ContentService.MimeType.JSON);
 }
+
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var body = JSON.parse(e.postData.contents);
+  var tk = body.tk || { nm: "CATATAN HUTANG", al: "" };
+  var db = body.db || [];
   var sh = ss.getSheetByName("Hutang") || ss.insertSheet("Hutang");
   sh.clearContents();
-  sh.appendRow(["Waktu", "Nama", "WA", "Saldo", "Riwayat Terakhir"]);
-  var db = body.db || [];
+  sh.appendRow(["Waktu", "Nama", "WA", "Saldo", "Riwayat Terakhir", "ID"]);
   if (db.length) {
     var rows = db.map(function(p) {
-      var last = (p.riwayat && p.riwayat.length) ? (p.riwayat[0].tipe + " Rp " + p.riwayat[0].nominal + " (" + (p.riwayat[0].catatan || "-") + ")") : "-";
-      return [new Date().toLocaleString("id-ID"), p.nama, p.wa || "-", p.saldo, last];
+      var last = (p.riwayat && p.riwayat.length) ? (p.riwayat[0].tipe + " Rp " + p.riwayat[0].nominal + " (" + (p.riwayat[0].catatan || "-") + ")") : "LUNAS";
+      return [new Date().toLocaleString("id-ID"), p.nama, p.wa || "-", p.saldo, last, p.id];
     });
-    sh.getRange(2, 1, rows.length, 5).setValues(rows);
+    sh.getRange(2, 1, rows.length, 6).setValues(rows);
   }
   var shB = ss.getSheetByName("Backup_JSON") || ss.insertSheet("Backup_JSON");
   shB.getRange("A1").setValue(JSON.stringify(db));
+  shB.getRange("B1").setValue(JSON.stringify(tk));
   return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getHtmlPelanggan(targetId) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var shB = ss.getSheetByName("Backup_JSON");
+  var db = shB ? JSON.parse(shB.getRange("A1").getValue() || "[]") : [];
+  var tk = shB ? JSON.parse(shB.getRange("B1").getValue() || '{"nm":"CATATAN HUTANG","al":""}') : { nm: "CATATAN HUTANG", al: "" };
+  var p = db.filter(function(x) { return String(x.id) === String(targetId); })[0];
+  var fmt = function(n) { return "Rp " + String(Math.abs(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
+
+  if (!p) {
+    return "<body style='background:#0f172a;color:#fff;font-family:sans-serif;text-align:center;padding:40px'><h3>Data pelanggan tidak ditemukan atau link salah.</h3><script>
+function salinLinkPelangganWarung() {
+  if (!tk || !tk.gas) {
+    alert("⚠️ Sambungkan URL Web App Google Sheets Anda dulu di menu ⚙️ Toko (bagian atas) agar fitur link pelanggan aktif!");
+    if (typeof sTk === "function") sTk();
+    return;
+  }
+  const p = dataHutang.find(x => x.id === aktifHutangId);
+  if (!p) return;
+  const sep = tk.gas.includes("?") ? "&" : "?";
+  const link = tk.gas + sep + "page=hutang&id=" + encodeURIComponent(p.id);
+  const pesan = "Halo *" + p.nama + "*, berikut link untuk melihat catatan mutasi hutang/deposit Anda di *" + (tk.nm || "Toko Kami") + "* secara langsung kapan saja:\n\n" + link;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(pesan).then(() => alert("✅ Link & pesan untuk " + p.nama + " tersalin! Tinggal tempel (Paste) di WA pelanggan."));
+  } else {
+    prompt("Salin link pelanggan:", link);
+  }
+}
+</script>
+</body>";
+  }
+
+  var s = Number(p.saldo || 0);
+  var isDep = s < 0, isLunas = s === 0;
+  var bg = isDep ? "#0284c7" : (isLunas ? "#16a34a" : "#dc2626");
+  var lbl = isDep ? "SALDO DEPOSIT" : (isLunas ? "STATUS: LUNAS" : "TOTAL SISA HUTANG");
+
+  var itemsHtml = "";
+  var riw = p.riwayat || [];
+  if (!riw.length) {
+    itemsHtml = "<div style='background:#0f172a;padding:12px;border-radius:10px;text-align:center;color:#94a3b8;font-size:13px'>Belum ada riwayat mutasi aktif (Saldo Rp 0).</div>";
+  } else {
+    riw.forEach(function(r) {
+      var isB = r.tipe === "BAYAR";
+      var tgl = String(r.waktu || "-").split(",")[0];
+      itemsHtml += "<div style='background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;margin-bottom:8px'>" +
+        "<div style='display:flex;justify-content:space-between;font-weight:bold;font-size:13.5px'>" +
+        "<span>" + tgl + "</span>" +
+        "<span style='color:" + (isB ? "#4ade80" : "#f87171") + "'>" + r.tipe + " (" + (isB ? "-" : "+") + fmt(r.nominal) + ")</span></div>" +
+        (r.catatan ? "<div style='font-size:12px;color:#e2e8f0;margin-top:4px;font-style:italic'>Catatan: " + r.catatan + "</div>" : "") +
+        "<div style='font-size:12px;color:#94a3b8;margin-top:4px;text-align:right'>Posisi: <b>" + (Number(r.sisa) < 0 ? "Deposit " : "") + fmt(r.sisa) + "</b></div></div>";
+    });
+  }
+
+  return "<!DOCTYPE html><html><body style='margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;padding:14px'>" +
+    "<div style='max-width:480px;margin:auto;background:#1e293b;border-radius:14px;overflow:hidden;border:1px solid #334155'>" +
+    "<div style='background:linear-gradient(135deg,#1e293b,#0284c7);padding:16px;text-align:center;border-bottom:2px solid #facc15'>" +
+    "<h2 style='margin:0;font-size:19px;color:#facc15'>" + tk.nm + "</h2>" +
+    "<p style='margin:4px 0 0;font-size:12px;color:#e0f2fe'>" + (tk.al || "") + "</p></div>" +
+    "<div style='padding:14px'>" +
+    "<div style='text-align:center;margin-bottom:10px'><div style='font-size:11.5px;color:#94a3b8'>Pelanggan</div><div style='font-size:18px;font-weight:bold'>" + p.nama + "</div></div>" +
+    "<div style='padding:14px;border-radius:10px;text-align:center;margin-bottom:14px;border:2px solid " + bg + ";background:rgba(255,255,255,0.05)'>" +
+    "<div style='font-size:11px'>" + lbl + "</div><div style='font-size:26px;font-weight:900;margin-top:2px'>" + fmt(s) + "</div></div>" +
+    "<div style='font-size:12px;font-weight:bold;color:#94a3b8;margin-bottom:8px'>📜 RIWAYAT MUTASI (" + riw.length + ")</div>" +
+    itemsHtml +
+    "<div style='text-align:center;margin-top:16px;padding-top:12px;border-top:1px dashed #334155;font-size:12.5px;color:#cbd5e1'>🙏 <b>Terima kasih untuk kepercayaan yang diberikan kepada kami.</b></div>" +
+    "</div></div><script>
+function salinLinkPelangganWarung() {
+  if (!tk || !tk.gas) {
+    alert("⚠️ Sambungkan URL Web App Google Sheets Anda dulu di menu ⚙️ Toko (bagian atas) agar fitur link pelanggan aktif!");
+    if (typeof sTk === "function") sTk();
+    return;
+  }
+  const p = dataHutang.find(x => x.id === aktifHutangId);
+  if (!p) return;
+  const sep = tk.gas.includes("?") ? "&" : "?";
+  const link = tk.gas + sep + "page=hutang&id=" + encodeURIComponent(p.id);
+  const pesan = "Halo *" + p.nama + "*, berikut link untuk melihat catatan mutasi hutang/deposit Anda di *" + (tk.nm || "Toko Kami") + "* secara langsung kapan saja:\n\n" + link;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(pesan).then(() => alert("✅ Link & pesan untuk " + p.nama + " tersalin! Tinggal tempel (Paste) di WA pelanggan."));
+  } else {
+    prompt("Salin link pelanggan:", link);
+  }
+}
+</script>
+</body></html>";
 }`;
 
 window.sTk = function() {
@@ -928,4 +1022,23 @@ localStorage.setItem = function(k, v) {
 };
 </script>
 
+<script>
+function salinLinkPelangganWarung() {
+  if (!tk || !tk.gas) {
+    alert("⚠️ Sambungkan URL Web App Google Sheets Anda dulu di menu ⚙️ Toko (bagian atas) agar fitur link pelanggan aktif!");
+    if (typeof sTk === "function") sTk();
+    return;
+  }
+  const p = dataHutang.find(x => x.id === aktifHutangId);
+  if (!p) return;
+  const sep = tk.gas.includes("?") ? "&" : "?";
+  const link = tk.gas + sep + "page=hutang&id=" + encodeURIComponent(p.id);
+  const pesan = "Halo *" + p.nama + "*, berikut link untuk melihat catatan mutasi hutang/deposit Anda di *" + (tk.nm || "Toko Kami") + "* secara langsung kapan saja:\n\n" + link;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(pesan).then(() => alert("✅ Link & pesan untuk " + p.nama + " tersalin! Tinggal tempel (Paste) di WA pelanggan."));
+  } else {
+    prompt("Salin link pelanggan:", link);
+  }
+}
+</script>
 </body></html>
