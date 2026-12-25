@@ -807,11 +807,12 @@ async function hapusStruk(i) {
     <div style="border-top:1px dashed #475569;margin:10px 0;padding-top:10px">
       <div style="font-size:12.5px;font-weight:bold;color:#4ade80;margin-bottom:4px">☁️ Sambung Google Sheets Sendiri (Opsional)</div>
       <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;line-height:1.4">
-        1. Buat Google Sheets baru &gt; <b>Ekstensi &gt; Apps Script</b>.<br>
-        2. Klik tombol di bawah, lalu tempel (Paste) kodenya ke Apps Script.<br>
-        3. Klik <b>Terapkan &gt; Deployment baru &gt; Web App (Akses: Siapa saja)</b>, lalu tempel URL-nya di bawah ini:
+        1. Ketuk <b>Buat Salinan Template Sheet</b> di bawah (kode sudah terpasang otomatis).<br>
+        2. Buka <b>Ekstensi &gt; Apps Script &gt; Terapkan &gt; Deployment baru &gt; Web App (Akses: Siapa saja)</b>.<br>
+        3. Izinkan akses (<i>Lanjutan &gt; Buka proyek</i>), lalu tempel URL <b>/exec</b> di bawah ini:
       </div>
-      <button type="button" class="b3 bf" style="margin-bottom:8px" onclick="salinKodeGASWarung()">📋 Salin Kode Apps Script</button>
+      <a href="https://docs.google.com/spreadsheets/d/1jcG4hzXVXUtsv4AeXg5DXZYQqyqAwGaKkLsgRppOKmk/copy" target="_blank" style="display:block;text-align:center;background:#d97706;color:#fff;text-decoration:none;padding:10px;border-radius:10px;font-weight:bold;font-size:12.5px;margin-bottom:6px">📄 Buat Salinan Template Sheet (1-Klik)</a>
+      <button type="button" class="b1 bs bf" style="margin-bottom:8px;background:#334155" onclick="salinKodeGASWarung()">📋 Salin Kode Manual (Cadangan)</button>
       <input id="inp-tk-gas" placeholder="Tempel URL Web App (/exec)...">
       <div class="grid" style="margin-top:4px">
         <button type="button" class="b2 bs" onclick="syncSheetWarung('push')">⬆️ Kirim ke Sheet</button>
