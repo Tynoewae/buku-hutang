@@ -992,184 +992,100 @@ if (typeof loadHutang === "function") loadHutang();
 
 
 
-<script>
-const GARAM_PRO = "DRJONG_2026_PRO_KEY";
+
+<script>window.__URL_GAS_PRO__ = "https://script.google.com/macros/s/AKfycbwN05EIkcz5Bz3N3_Cgg9YstS0DnJHmCbwLbk6B2HCl5KV7JoGUtF0arOh3fy0Ry91zBA/exec";
+const URL_SERVER_PRO = window.__URL_GAS_PRO__ || "";
+let _pinAdminAktif = "";
+
 function getDevId() {
   let id = localStorage.getItem("wrg_dev_id");
-  if (!id) {
-    id = "WRG-" + Math.floor(1000 + Math.random() * 9000);
-    localStorage.setItem("wrg_dev_id", id);
-  }
+  if (!id) { id = "WRG-" + Math.floor(1000 + Math.random() * 9000); localStorage.setItem("wrg_dev_id", id); }
   return id;
 }
-function hitungKodePro(devId) {
-  const s = String(devId || "").trim().toUpperCase() + ":" + GARAM_PRO;
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return "PRO-" + (h >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
-}
-function isProAktif() {
-  return localStorage.getItem("wrg_pro_key") === hitungKodePro(getDevId());
-}
+function isProAktif() { return localStorage.getItem("wrg_pro_verified") === getDevId(); }
 function refreshBadgePro() {
   const b = document.getElementById("btn-badge-pro");
-  if (!b) return;
-  if (isProAktif()) {
-    b.textContent = "👑 PRO AKTIF";
-    b.style.background = "#16a34a";
-    b.style.color = "#fff";
-  }
+  if (b && isProAktif()) { b.textContent = "👑 PRO AKTIF"; b.style.background = "#16a34a"; b.style.color = "#fff"; }
 }
 function bukaModalPro() {
   document.getElementById("pro-dev-id").textContent = getDevId();
   document.getElementById("modal-pro").style.display = "flex";
 }
 function salinRekBRI() {
-  const rek = "306801034726536";
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(rek).then(() => alert("✅ No. Rekening BRI 306801034726536 (a/n Tri Sutrisno) tersalin!"));
-  } else {
-    prompt("Salin No. Rekening BRI:", rek);
-  }
+  navigator.clipboard.writeText("306801034726536").then(() => alert("✅ No. Rekening BRI 306801034726536 (a/n Tri Sutrisno) tersalin!"));
 }
 function konfirmasiProWA() {
-  const devId = getDevId();
   const namaTk = (typeof tk !== "undefined" && tk.nm) ? tk.nm : "Warung Saya";
-  const pesan = "Halo Admin *DR_JONG CELL*, saya ingin aktivasi *Buku Hutang Versi PRO (Rp 35.000)*.\n\nNama Toko: *" + namaTk + "*\nID Perangkat: *" + devId + "*\n\nBerikut saya lampirkan bukti transfer BRI a/n Tri Sutrisno:";
+  const pesan = "Halo Admin *DR_JONG CELL*, saya ingin aktivasi *Buku Hutang Versi PRO (Rp 35.000)*.\n\nNama Toko: *" + namaTk + "*\nID Perangkat: *" + getDevId() + "*\n\nBerikut saya lampirkan bukti transfer BRI a/n Tri Sutrisno:";
   window.open("https://" + "wa.me/6285643485704?text=" + encodeURIComponent(pesan), "_blank");
 }
-function aktivasiPro() {
+async function aktivasiPro() {
   const inp = document.getElementById("inp-kode-pro").value.trim().toUpperCase();
-  if (inp === hitungKodePro(getDevId())) {
-    localStorage.setItem("wrg_pro_key", inp);
-    refreshBadgePro();
-    document.getElementById("modal-pro").style.display = "none";
-    alert("🎉 Selamat! Buku Hutang Versi PRO berhasil diaktifkan permanen!");
-  } else {
-    alert("❌ Kode aktivasi tidak valid untuk ID Perangkat " + getDevId());
-  }
+  if (!inp) return alert("Masukkan kode aktivasi terlebih dahulu!");
+  try {
+    const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_cek", devId: getDevId(), kode: inp }), redirect: "follow" })).json();
+    if (r && r.valid) {
+      localStorage.setItem("wrg_pro_verified", getDevId());
+      refreshBadgePro();
+      document.getElementById("modal-pro").style.display = "none";
+      alert("🎉 Selamat! Lisensi Versi PRO terverifikasi & aktif permanen!");
+    } else alert("❌ Kode tidak valid atau belum terdaftar untuk ID " + getDevId());
+  } catch (e) { alert("❌ Gagal verifikasi: " + e.message); }
 }
-function getLogPro() {
-  return JSON.parse(localStorage.getItem("adm_log_pro") || "[]");
-}
-function renderDaftarPro() {
-  const list = getLogPro();
-  const elJml = document.getElementById("adm-jml-pro");
+function renderDaftarPro(list) {
+  document.getElementById("adm-jml-pro").textContent = list.length;
   const elBox = document.getElementById("adm-list-pro");
-  if (elJml) elJml.textContent = list.length;
-  if (!elBox) return;
-  if (!list.length) {
-    elBox.innerHTML = "<div style='color:#64748b;text-align:center;padding:10px'>Belum ada lisensi Pro yang diterbitkan.</div>";
-    return;
-  }
-  elBox.innerHTML = list.map((x, idx) => `
-    <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px">
-      <div>
-        <div style="font-weight:bold;color:#fff">${x.nama || "Tanpa Nama"} <span style="color:#38bdf8">(${x.devId})</span></div>
-        <div style="color:#facc15;font-weight:bold">${x.kode} • <span style="color:#94a3b8;font-weight:normal;font-size:11px">${x.waktu}</span></div>
-      </div>
-      <div style="display:flex;gap:4px">
-        <button type="button" class="b1 bs" style="padding:5px 8px" onclick="navigator.clipboard.writeText('${x.kode}').then(()=>alert('Kode ${x.kode} tersalin!'))">📋</button>
-        <button type="button" class="br bs" style="padding:5px 8px" onclick="hapusLogPro(${idx})">🗑️</button>
-      </div>
-    </div>
-  `).join("");
+  if (!list.length) { elBox.innerHTML = "<div style='color:#64748b;text-align:center;padding:10px'>Belum ada lisensi di Sheet.</div>"; return; }
+  elBox.innerHTML = list.map(x => `<div style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><div><b>${x.nama}</b> <span style="color:#38bdf8">(${x.devId})</span><br><span style="color:#facc15">${x.kode}</span> • <small style="color:#94a3b8">${x.waktu}</small></div><div style="display:flex;gap:4px"><button type="button" class="b1 bs" onclick="navigator.clipboard.writeText('${x.kode}').then(()=>alert('Tersalin!'))">📋</button><button type="button" class="br bs" onclick="hapusLogPro('${x.devId}')">🗑️</button></div></div>`).join("");
 }
-function hapusLogPro(idx) {
-  if (!confirm("Hapus catatan pembeli Pro ini?")) return;
-  const list = getLogPro();
-  list.splice(idx, 1);
-  localStorage.setItem("adm_log_pro", JSON.stringify(list));
-  renderDaftarPro();
+async function muatDaftarProServer() {
+  const elBox = document.getElementById("adm-list-pro");
+  elBox.innerHTML = "<div style='color:#38bdf8;text-align:center;padding:10px'>⏳ Memuat dari Sheet...</div>";
+  const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_list", pin: _pinAdminAktif }), redirect: "follow" })).json();
+  if (r && r.ok) renderDaftarPro(r.list || []); else elBox.innerHTML = "<div style='color:#f87171;text-align:center'>❌ " + (r.pesan || "PIN salah") + "</div>";
 }
-function eksporLogPro() {
-  const list = getLogPro();
-  if (!list.length) return alert("Data masih kosong!");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 2)], { type: "application/json" }));
-  a.download = "Daftar_Pembeli_Pro_" + new Date().toISOString().slice(0, 10) + ".json";
-  a.click();
+async function buatKodeAdmin() {
+  const d = document.getElementById("adm-dev-in").value.trim().toUpperCase(), nm = document.getElementById("adm-nama-in").value.trim() || "Warung";
+  if (!d) return alert("Isi ID Perangkat!");
+  const box = document.getElementById("adm-hasil-kode");
+  box.innerHTML = "<small style='color:#38bdf8'>⏳ Menyimpan ke Sheet...</small>";
+  const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_generate", pin: _pinAdminAktif, devId: d, nama: nm }), redirect: "follow" })).json();
+  if (r && r.ok) { box.innerHTML = "Kode: <u>" + r.kode + "</u> <button type='button' class='b1 bs' onclick='navigator.clipboard.writeText(\"" + r.kode + "\")'>📋</button>"; renderDaftarPro(r.list || []); }
+  else box.innerHTML = "<small style='color:#f87171'>❌ " + (r.pesan || "Gagal") + "</small>";
 }
-function buatKodeAdmin() {
-  const d = document.getElementById("adm-dev-in").value.trim().toUpperCase();
-  const nm = document.getElementById("adm-nama-in").value.trim() || "Warung";
-  if (!d) return alert("Masukkan ID Perangkat terlebih dahulu!");
-  const k = hitungKodePro(d);
-  document.getElementById("adm-hasil-kode").innerHTML = "Kode: <u>" + k + "</u><br><button type='button' class='b1 bs' style='margin-top:6px' onclick='navigator.clipboard.writeText(\"" + k + "\").then(()=>alert(\"Kode tersalin!\"))'>📋 Salin Kode</button>";
-
-  const list = getLogPro();
-  const idxAda = list.findIndex(x => x.devId === d);
-  const itemBaru = { waktu: new Date().toLocaleDateString("id-ID"), nama: nm, devId: d, kode: k };
-  if (idxAda !== -1) list[idxAda] = itemBaru;
-  else list.unshift(itemBaru);
-  localStorage.setItem("adm_log_pro", JSON.stringify(list));
-  renderDaftarPro();
+async function hapusLogPro(devId) {
+  if (!confirm("Hapus lisensi " + devId + "?")) return;
+  const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_hapus", pin: _pinAdminAktif, devId }), redirect: "follow" })).json();
+  if (r && r.ok) renderDaftarPro(r.list || []);
 }
-
 const _origTambahOrang = window.tambahOrangHutang;
 if (typeof _origTambahOrang === "function") {
   window.tambahOrangHutang = async function() {
-    const dbNow = JSON.parse(localStorage.getItem("db") || "[]");
-    if (!isProAktif() && dbNow.length >= 10) {
-      alert("⚠️ Versi Gratis dibatasi maksimal 10 pelanggan. Silakan upgrade ke Versi PRO (Rp 35.000 sekali bayar) untuk pelanggan tanpa batas!");
-      bukaModalPro();
-      return;
-    }
+    if (!isProAktif() && JSON.parse(localStorage.getItem("db") || "[]").length >= 10) { alert("⚠️ Gratis maks 10 pelanggan. Upgrade PRO dulu!"); bukaModalPro(); return; }
     return _origTambahOrang.apply(this, arguments);
   };
 }
-
 const _origSyncWarung = window.syncSheetWarung;
 window.syncSheetWarung = async function(mode, silent) {
-  if (!isProAktif()) {
-    if (!silent) {
-      alert("👑 Fitur Sync Google Sheets otomatis khusus Versi PRO (Rp 35.000 sekali bayar).");
-      bukaModalPro();
-    }
-    return;
-  }
+  if (!isProAktif()) { if (!silent) { alert("👑 Sync Sheet khusus Versi PRO!"); bukaModalPro(); } return; }
   return _origSyncWarung.apply(this, arguments);
 };
-
 const _origSalinLinkWarung = window.salinLinkPelangganWarung;
 window.salinLinkPelangganWarung = function() {
-  if (!isProAktif()) {
-    alert("👑 Fitur Link Cek Mandiri Pelanggan khusus Versi PRO (Rp 35.000 sekali bayar).");
-    bukaModalPro();
-    return;
-  }
+  if (!isProAktif()) { alert("👑 Link Pelanggan khusus Versi PRO!"); bukaModalPro(); return; }
   return _origSalinLinkWarung.apply(this, arguments);
 };
-
 let _tapAdmin = 0, _tmTapAdmin = null;
-function _hitungTapAdmin(e) {
-  if (e && e.cancelable) e.preventDefault();
-  _tapAdmin++;
-  clearTimeout(_tmTapAdmin);
-  _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 2000);
-  if (_tapAdmin >= 4) {
-    _tapAdmin = 0;
-    const pin = prompt("🔐 Masukkan PIN Admin:");
-    if (pin === "5454") {
-      renderDaftarPro(); document.getElementById("modal-admin-keygen").style.display = "flex";
-    } else if (pin !== null) {
-      alert("❌ PIN salah!");
-    }
-  }
-}
 const _elJudul = document.getElementById("tnm");
 if (_elJudul) {
-  _elJudul.style.userSelect = "none";
-  _elJudul.style.touchAction = "manipulation";
-  _elJudul.addEventListener("pointerdown", _hitungTapAdmin);
+  _elJudul.style.userSelect = "none"; _elJudul.style.touchAction = "manipulation";
+  _elJudul.addEventListener("pointerdown", e => {
+    if (e && e.cancelable) e.preventDefault();
+    _tapAdmin++; clearTimeout(_tmTapAdmin); _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 2000);
+    if (_tapAdmin >= 4) { _tapAdmin = 0; const p = prompt("🔐 PIN Admin:"); if (p) { _pinAdminAktif = p.trim(); document.getElementById("modal-admin-keygen").style.display = "flex"; muatDaftarProServer(); } }
+  });
 }
-
 refreshBadgePro();
-if (window.location.search.includes("admin") || window.location.hash.includes("admin")) {
-  renderDaftarPro(); document.getElementById("modal-admin-keygen").style.display = "flex";
-}
+
 </script>
 </body></html>
