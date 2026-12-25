@@ -1,0 +1,1104 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#0f172a;color:#f8fafc;padding-bottom:75px}
+header{background:linear-gradient(135deg,#1e293b,#0284c7);padding:16px;text-align:center}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;font-size:12px;color:#bae6fd}
+.c{padding:14px;max-width:600px;margin:auto}.tab{display:none}.tab.active{display:block}.card{background:#1e293b;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid #334155}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:none;border-radius:10px;padding:11px 10px;font-weight:600;font-size:12.5px;cursor:pointer;color:#fff}
+.b1{background:#0284c7}.b2{background:#16a34a}.b3{background:#d97706}.b4{background:#7c3aed}.br{background:#dc2626;padding:6px 10px;font-size:11.5px}.bs{padding:7px 9px;font-size:11.5px}.bf{width:100%;margin-top:6px}
+pre{background:#020617;color:#4ade80;padding:12px;border-radius:8px;font-size:11px;white-space:pre-wrap;max-height:300px;overflow-y:auto}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:8px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #334155;gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;border-top:1px solid #334155}nav button{flex:1;background:0 0;border-radius:0;padding:12px 2px;font-size:10.5px;color:#94a3b8}nav button.active{color:#38bdf8;border-top:2px solid #38bdf8;background:#0f172a}
+</style><style>.tab{display:block!important}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:7px}@media print{body *{visibility:hidden!important}#area-pdf,#area-pdf *{visibility:visible!important;background:#fff!important;color:#000!important}#area-pdf{position:absolute;left:0;top:0;width:100%;border:none!important}.no-print{display:none!important}th,td{border:1px solid #000!important}}</style><!-- Open Graph / WhatsApp / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://github.io" />
+<meta property="og:title" content="BUKU HUTANG - Catatan Piutang Warung & UMKM" />
+<meta property="og:description" content="Hutang aman dengan keterbukaan. Tidak ada dusta diantara Lunas." />
+<meta property="og:image" content="https://github.ioBuku_hutang.jpg" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="BUKU HUTANG - Catatan Piutang Warung & UMKM" />
+<meta name="twitter:description" content="Hutang aman dengan keterbukaan. Tidak ada dusta diantara Lunas." />
+<meta name="twitter:image" content="https://github.ioBuku_hutang.jpg" />
+</head><body><header class="no-print"><h1 id="tnm">BUKU HUTANG</h1><p id="tal">Catatan Piutang</p><button onclick="document.getElementById('inp-tk-nm').value=tk.nm||'';document.getElementById('inp-tk-al').value=tk.al||'';document.getElementById('inp-tk-gas').value=tk.gas||'';document.getElementById('st-gas-warung').textContent='';document.getElementById('modal-toko-cloud').style.display='flex'" style="margin-top:5px;background:#0f172a;border:1px solid #38bdf8;padding:4px 8px;font-size:11px">⚙️ Toko</button> <button id="btn-badge-pro" type="button" onclick="bukaModalPro()" style="margin-top:5px;background:#facc15;color:#0f172a;border:none;padding:4px 8px;font-size:11px;font-weight:bold">👑 Upgrade Pro</button></header><div class="c"><div>
+  <div id="hutang-list-view">
+    <div class="card" style="background:linear-gradient(135deg,#1e293b,#881337);border-color:#be123c">
+      <div style="font-size:12px;color:#fecdd3">TOTAL PIUTANG (UANG DI LUAR)</div>
+      <div id="hutang-grand-total" style="font-size:24px;font-weight:bold;color:#fff;margin-top:2px">Rp 0</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px">
+        <span style="font-size:13px;font-weight:bold;color:#38bdf8">➕ BUKU HUTANG</span>
+        <div style="display:flex;gap:5px">
+          <button id="btn-sync-hutang" class="b2 bs" style="width:auto;padding:4px 9px;margin:0" onclick="syncHutangManual()">👁️ Rekap & PDF</button>
+          <label class="b1 bs" style="width:auto;padding:4px 9px;cursor:pointer;margin:0">📂 .vcf<input type="file" accept=".vcf,text/vcard" style="display:none" onchange="imporFileVcf(this)"></label>
+        </div>
+      </div>
+      <div class="grid"><input id="h-baru-nama" oninput="cariSaranKontak()" placeholder="Ketik Nama Pelanggan..." style="margin-bottom:0"><input id="h-baru-wa" placeholder="No WA (08xxx)" style="margin-bottom:0"></div>
+      <div id="saran-kontak" style="display:none;max-height:140px;overflow-y:auto;background:#0f172a;border:1px solid #334155;border-radius:8px;margin-top:6px"></div><div class="grid" style="margin-top:8px;margin-bottom:0">
+        <select id="h-pilih-cepat" onchange="document.getElementById('h-baru-hari').value=this.value" style="width:100%;padding:9px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:12.5px">
+          <option value="1">1 Hari</option>
+          <option value="2">2 Hari</option>
+          <option value="3">3 Hari</option>
+          <option value="4">4 Hari</option>
+          <option value="5">5 Hari</option>
+          <option value="6">6 Hari</option>
+          <option value="7">1 Minggu (7 Hari)</option>
+          <option value="30" selected>1 Bulan (30 Hari)</option>
+          <option value="90">3 Bulan (90 Hari)</option>
+          <option value="ALL">Semua Riwayat</option>
+        </select>
+        <input id="h-baru-hari" type="text" value="30" placeholder="Angka hari / ALL" style="margin-bottom:0;text-align:center;font-weight:bold;color:#38bdf8">
+      </div>
+      <button class="b2 bf" onclick="tambahOrangHutang()">💾 Buat Buku Hutang</button>
+    </div>
+    <div class="card"><input id="h-cari" oninput="renderListHutang()" placeholder="🔍 Cari nama penghutang..."><div id="list-hutang">Memuat...</div></div><div id="mtab" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99999;padding:12px;overflow-y:auto"><div id="area-pdf" style="background:#1e293b;border-radius:12px;padding:14px;max-width:600px;margin:auto;border:1px solid #38bdf8"><div class="no-print" style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#38bdf8">📊 REKAP PIUTANG</b><button class="br" onclick="mtab.style.display='none'">✖️</button></div><div id="itbl" style="overflow-x:auto;font-size:12px"></div><div class="grid no-print" style="margin-top:10px"><button class="b1 bs" onclick="window.print()">📄 Simpan PDF</button><button class="b2 bs" onclick="waBak()">📲 Kirim WA</button></div></div></div><div class="card no-print"><div style="font-size:11.5px;color:#94a3b8;margin-bottom:6px">💾 CADANGAN SISTEM (UNTUK PINDAH HP)</div><div class="grid"><button class="b1 bs" onclick="dlJson()">⬇️ Backup Data</button><label class="b3 bs" style="cursor:pointer;border-radius:10px;text-align:center;padding:8px">⬆️ Restore Data<input type="file" accept=".json" style="display:none" onchange="upJson(this)"></label></div></div>
+  </div>
+  <div id="hutang-calc-view" style="display:none">
+    <button class="b1 bs" style="margin-bottom:10px" onclick="tutupCalcHutang()">⬅️ Kembali</button>
+    <div class="card" style="text-align:center;border-color:#38bdf8">
+      <div id="hc-nama" style="font-size:18px;font-weight:bold">-</div>
+      <div id="hc-wa" style="font-size:11.5px;color:#94a3b8;margin-bottom:8px">-</div>
+      <div style="background:#0f172a;padding:12px;border-radius:10px;border:1px solid #334155">
+        <div style="font-size:11px;color:#94a3b8">SISA HUTANG SAAT INI</div>
+        <div id="hc-saldo" style="font-size:28px;font-weight:bold;color:#f87171">Rp 0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px"><span style="font-size:12px;color:#fbbf24;font-weight:bold">📅 Tanggal:</span><input id="hc-tgl" type="date" style="width:auto;padding:5px 8px;margin:0;font-size:12.5px"></div><div style="font-size:12px;color:#fbbf24;margin-bottom:6px;font-weight:bold">⚡ INPUT RIBUAN (100 = Rp 100.000)</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px"><input id="hc-input" type="number" inputmode="numeric" placeholder="0" oninput="updatePreviewHutang()" style="font-size:22px;font-weight:bold;text-align:right;margin-bottom:0;color:#4ade80"><button class="br" style="width:auto;padding:0 14px;font-size:14px" onclick="clearInputHutang()">C</button></div>
+      <div id="hc-preview" style="text-align:right;font-size:13px;color:#38bdf8;margin-bottom:10px;font-weight:bold">Nominal Penuh: Rp 0</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+        <button class="b1 bs" onclick="tapNominal(10)">+10</button><button class="b1 bs" onclick="tapNominal(20)">+20</button>
+        <button class="b1 bs" onclick="tapNominal(50)">+50</button><button class="b1 bs" onclick="tapNominal(100)">+100</button>
+        <button class="b1 bs" onclick="tapNominal(200)">+200</button><button class="b1 bs" onclick="tapNominal(300)">+300</button>
+        <button class="b1 bs" onclick="tapNominal(500)">+500</button><button class="b1 bs" onclick="tapNominal(1000)">+1000</button>
+      </div>
+      <input id="hc-catatan" placeholder="Catatan opsional (misal: Token 100k)">
+      <div class="grid" style="margin-top:4px">
+        <button style="background:#dc2626;padding:14px 8px;font-size:13.5px" onclick="eksekusiHutang('TAMBAH')">➕ TAMBAH HUTANG</button>
+        <button style="background:#16a34a;padding:14px 8px;font-size:13.5px" onclick="eksekusiHutang('BAYAR')">➖ BAYAR / CICIL</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="grid" style="margin-bottom:10px"><button class="b2" onclick="waHutang()">📲 Kirim WA</button><button class="b3" onclick="cetakStrukHutang()">🖨️ Cetak 58mm</button></div><button type="button" class="b1 bf" style="margin-bottom:10px" onclick="salinLinkPelangganWarung()">🔗 Salin Link Cek Mandiri Pelanggan</button>
+      <div id="st-wa-hutang" style="display:none;font-size:12px;color:#4ade80;margin-bottom:8px"></div>
+      <div style="font-size:12.5px;font-weight:bold;color:#94a3b8;margin-bottom:6px">📜 RIWAYAT MUTASI</div>
+      <div id="hc-riwayat">Belum ada mutasi.</div>
+    </div>
+  </div>
+</div>
+
+</div><script>
+let tk=JSON.parse(localStorage.getItem("tk")||'{"nm":"BUKU HUTANG","al":"Catatan Piutang"}');
+const uTk=()=>{tnm.textContent=tk.nm;tal.textContent=tk.al;},sTk=()=>{const n=prompt("Nama Toko:",tk.nm);if(!n)return;tk={nm:n,al:prompt("Alamat/HP:",tk.al)||""};localStorage.setItem("tk",JSON.stringify(tk));uTk();};
+function syncHutangManual(){const d=JSON.parse(localStorage.getItem("db")||"[]");if(!d.length)return alert("Kosong!");let t=0,r=d.map((p,i)=>{t+=+p.saldo||0;return'<tr><td>'+(i+1)+'</td><td><b>'+p.nama+'</b><br><small>'+(p.wa||'-')+'</small></td><td style="text-align:right;font-weight:bold;color:'+(p.saldo>0?'#f87171':'#4ade80')+'">Rp '+(+p.saldo).toLocaleString('id-ID')+'</td></tr>';}).join('');itbl.innerHTML='<div style="text-align:center;margin-bottom:8px"><b>'+tk.nm+'</b><br><small>Laporan Piutang • '+new Date().toLocaleDateString('id-ID')+'</small></div><table><tr><th>No</th><th>Pelanggan</th><th style="text-align:right">Sisa Hutang</th></tr>'+r+'<tr><th colspan="2">TOTAL PIUTANG</th><th style="text-align:right">Rp '+t.toLocaleString('id-ID')+'</th></tr></table>';mtab.style.display='block';}
+const waBak=()=>{const d=JSON.parse(localStorage.getItem("db")||"[]"),t=d.reduce((a,x)=>a+(+x.saldo||0),0),b=d.filter(x=>x.saldo>0).map((x,i)=>(i+1)+". "+x.nama+": Rp "+(+x.saldo).toLocaleString("id-ID")).join("\n");window.open("https://wa.me/"+encodeURIComponent("*REKAP "+tk.nm+"*\nTotal: Rp "+t.toLocaleString("id-ID")+"\n\n"+b),"_blank");};
+const dlJson=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({tk,db:JSON.parse(localStorage.getItem("db")||"[]")})],{type:"application/json"}));a.download="Backup_Hutang_"+new Date().toISOString().slice(0,10)+".json";a.click();};
+const upJson=i=>{const f=i.files;if(!f)return;const r=new FileReader();r.onload=()=>{const o=JSON.parse(r.result);localStorage.setItem("db",JSON.stringify(o.db||o));if(o.tk){tk=o.tk;localStorage.setItem("tk",JSON.stringify(tk));uTk();}loadHutang();alert("✅ Data berhasil dipulihkan!");};r.readAsText(f);};
+function imporFileVcf(i){const f=i.files;if(!f)return;const r=new FileReader();r.onload=()=>{const m=new Map(KONTAK_TERTANAM.map(c=>[c.wa,c.nama]));String(r.result).split(/BEGIN:VCARD/i).forEach(c=>{const n=c.match(/^FN[^:]*:(.*)$/m),t=c.match(/^TEL[^:]*:(.*)$/gm);if(n&&t)t.forEach(x=>{let w=x.split(":").slice(1).join("").replace(/[^0-9]/g,"");if(w.startsWith("0"))w="62"+w.slice(1);if(w.length>=10)m.set(w,n.trim());});});KONTAK_TERTANAM.length=0;m.forEach((nama,wa)=>KONTAK_TERTANAM.push({nama,wa}));localStorage.setItem("kh",JSON.stringify(KONTAK_TERTANAM));alert("✅ "+KONTAK_TERTANAM.length+" kontak!");};r.readAsText(f);}
+const _realFetch=window.fetch.bind(window);window.fetch=async(u,o)=>{if(typeof u==="string"&&u.startsWith("http"))return _realFetch(u,o);let d=JSON.parse(localStorage.getItem("db")||"[]"),b=o&&o.body?JSON.parse(o.body):{},sv=()=>localStorage.setItem("db",JSON.stringify(d));if(u.startsWith("/api/hutang?"))return{json:async()=>({ok:true,list:d})};if(u.endsWith("tambah-orang")){const x={id:"H"+Date.now(),nama:b.nama,wa:b.wa||"",periodeWA:b.periodeWA||"30",saldo:0,riwayat:[]};d.unshift(x);sv();return{json:async()=>({ok:true,data:x})};}if(u.endsWith("edit-orang")){const p=d.find(x=>x.id===b.id);if(p)Object.assign(p,b);sv();return{json:async()=>({ok:true})};}if(u.endsWith("hapus-orang")){d=d.filter(x=>x.id!==b.id);sv();return{json:async()=>({ok:true})};}if(u.endsWith("transaksi")){const i=d.findIndex(x=>x.id===b.id),p=d[i];p.saldo=b.tipe==="BAYAR"?p.saldo-b.nominal:p.saldo+b.nominal;p.riwayat.unshift({idTx:Date.now(),waktu:b.tglCustom||new Date().toLocaleString("id-ID"),tipe:b.tipe,nominal:b.nominal,catatan:b.catatan,sisa:p.saldo});d.splice(i,1);d.unshift(p);sv();return{json:async()=>({ok:true})};}if(u.endsWith("edit-tgl")){const p=d.find(x=>x.id===b.id),t=p?.riwayat.find(r=>r.idTx===b.idTx);if(t){t.waktu=b.waktuBaru;t.catatan=b.catatanBaru;sv();}return{json:async()=>({ok:true})};}if(u.endsWith("hapus-tx")){const p=d.find(x=>x.id===b.id);if(p){p.riwayat=p.riwayat.filter(r=>r.idTx!==b.idTx);let s=0;[...p.riwayat].reverse().forEach(r=>{s=r.tipe==="BAYAR"?s-r.nominal:s+r.nominal;r.sisa=s;});p.saldo=s;sv();}return{json:async()=>({ok:true})};}if(u.endsWith("ringkas")){const p=d.find(x=>x.id===b.id);if(p){p.riwayat=p.saldo===0?[]:[{idTx:Date.now(),waktu:new Date().toLocaleString("id-ID"),tipe:p.saldo>0?"TAMBAH":"BAYAR",nominal:Math.abs(p.saldo),catatan:b.catatan,sisa:p.saldo}];sv();}return{json:async()=>({ok:true})};}if(u.endsWith("kirim-wa")){const p=d.find(x=>x.id===b.id),w=(b.waOverride||p.wa||"").replace(/^0/,"62");window.open("https://wa.me/" + w + "?text="+encodeURIComponent("*HUTANG "+tk.nm+"*\nNama: "+p.nama+"\nSisa: Rp "+p.saldo.toLocaleString("id-ID")),"_blank");return{json:async()=>({ok:true,log:"✅ WA dibuka"})};}return{json:async()=>({ok:true})};};
+</script><script>uTk()</script><script>
+let dataHutang=[],aktifHutangId=null;
+async function syncHutangManual() {
+  const btn = document.getElementById("btn-sync-hutang");
+  const teksAsli = btn ? btn.textContent : "🔄 Sync Sheet";
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Syncing..."; }
+  try {
+    const r = await (await fetch("/api/hutang/sync-sheet", { method: "POST" })).json();
+    alert(r.pesan || "Selesai sync ke Sheet!");
+  } catch (e) {
+    alert("❌ Error koneksi: " + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = teksAsli; }
+  }
+}
+async function loadHutang(){const r=await(await fetch("/api/hutang?t=" + Date.now(), { cache: "no-store" })).json();dataHutang=r.list||[];renderListHutang();if(aktifHutangId)renderDetailHutang();}
+function renderListHutang(){
+  const q=(document.getElementById("h-cari")?.value||"").toLowerCase();
+  const tot=dataHutang.reduce((a,x)=>a+(Number(x.saldo)||0),0);
+  document.getElementById("hutang-grand-total").textContent="Rp "+tot.toLocaleString("id-ID");
+  const flt=dataHutang.filter(x=>x.nama.toLowerCase().includes(q));
+  document.getElementById("list-hutang").innerHTML=flt.length?flt.map((x,idx)=>{
+    const wrn=x.saldo>0?"#f87171":"#4ade80";
+    const rp="Rp "+Number(x.saldo).toLocaleString("id-ID");
+    return '<div class="row">'
+      +'<div style="flex:1;cursor:pointer" data-idx="'+idx+'" onclick="bukaCalcHutang(this.dataset.idx)">'
+      +'<b style="font-size:14.5px">'+x.nama+'</b><br>'
+      +'<small style="color:#94a3b8">'+(x.wa||"Tanpa WA")+' • '+x.riwayat.length+' mutasi • '+(x.periodeWA==='ALL'?'Semua':(x.periodeWA||'30')+' hr')+'</small></div>'
+      +'<div style="text-align:right">'
+      +'<div style="font-weight:bold;font-size:14px;color:'+wrn+'">'+rp+'</div>'
+      +'<div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">'
+      +'<button class="b1 bs" data-idx="'+idx+'" onclick="bukaCalcHutang(this.dataset.idx)">🧮 Tap</button>'
+      +'<button class="b3 bs" data-idx="'+idx+'" onclick="editOrangHutang(this.dataset.idx)">✏️ Edit</button>'
+      +'<button class="br" data-idx="'+idx+'" onclick="hapusOrangHutang(this.dataset.idx)">Hapus</button>'
+      +'</div></div></div>';
+  }).join(""):"Belum ada catatan hutang.";
+}
+
+async function editOrangHutang(idx){
+  const q=(document.getElementById("h-cari")?.value||"").toLowerCase();
+  const p=dataHutang.filter(x=>x.nama.toLowerCase().includes(q))[Number(idx)];
+  if(!p)return alert("Data pelanggan tidak ditemukan!");
+  const nama=prompt("Edit Nama Pelanggan:",p.nama);
+  if(nama===null)return;
+  const wa=prompt("Edit No. WA (kosongkan jika tidak ada):",p.wa||"");
+  if(wa===null)return;
+  const per=prompt("Rentang Mutasi WA/Struk:\n• Ketik 1 - 6 untuk harian (1 = 1 hari, 2 = 2 hari, dst)\n• Ketik 7 (1 Minggu), 30 (1 Bulan), 90 (3 Bulan)\n• Ketik ALL untuk semua riwayat:",p.periodeWA||"30");
+  if(per===null)return;
+  const periodeWA=per.trim().toUpperCase()==="ALL"?"ALL":String(Math.max(1, parseInt(per,10)||30));
+  const r=await(await fetch("/api/hutang/edit-orang",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id,nama,wa,periodeWA})})).json();
+  if(!r.ok)return alert(r.pesan);
+  loadHutang();
+}
+
+async function tambahOrangHutang(){
+  const nama=document.getElementById("h-baru-nama").value.trim(),wa=document.getElementById("h-baru-wa").value.trim();
+  if(!nama)return alert("Masukkan nama pelanggan dulu!");
+  const rawHari=(document.getElementById("h-baru-hari")?.value||"30").trim().toUpperCase();
+  const periodeWA=rawHari==="ALL"?"ALL":String(Math.max(1, parseInt(rawHari,10)||30));
+  const r=await(await fetch("/api/hutang/tambah-orang",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nama,wa,periodeWA})})).json();
+  if(!r.ok)return alert(r.pesan);
+  document.getElementById("h-baru-nama").value="";document.getElementById("h-baru-wa").value="";
+  await loadHutang();bukaCalcHutang(0);
+}
+async function hapusOrangHutang(idx){
+  const q=(document.getElementById("h-cari")?.value||"").toLowerCase();
+  const p=dataHutang.filter(x=>x.nama.toLowerCase().includes(q))[idx];
+  if(!p||!confirm("Hapus buku hutang "+p.nama+"?"))return;
+  await fetch("/api/hutang/hapus-orang",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id})});loadHutang();
+}
+function bukaCalcHutang(idx){
+  const q=(document.getElementById("h-cari")?.value||"").toLowerCase();
+  const p=dataHutang.filter(x=>x.nama.toLowerCase().includes(q))[idx];if(!p)return;
+  aktifHutangId=p.id;tampilSemuaRiwayat=false;document.getElementById("hutang-list-view").style.display="none";
+  document.getElementById("hutang-calc-view").style.display="block";clearInputHutang();renderDetailHutang();
+}
+function tutupCalcHutang(){aktifHutangId=null;document.getElementById("hutang-calc-view").style.display="none";document.getElementById("hutang-list-view").style.display="block";renderListHutang();}
+function tapNominal(rb){const el=document.getElementById("hc-input");el.value=(parseInt(el.value||"0",10)||0)+rb;updatePreviewHutang();}
+function clearInputHutang(){const d=new Date();const z=n=>String(n).padStart(2,"0");const elT=document.getElementById("hc-tgl");if(elT)elT.value=d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());document.getElementById("hc-input").value="";document.getElementById("hc-catatan").value="";updatePreviewHutang();}
+function updatePreviewHutang(){const penuh=(parseInt(document.getElementById("hc-input").value||"0",10)||0)*1000;document.getElementById("hc-preview").textContent="Nominal Penuh: Rp "+penuh.toLocaleString("id-ID");}
+let tampilSemuaRiwayat = false;
+async function ringkasRiwayatHutang() {
+  const p = dataHutang.find(x => x.id === aktifHutangId);
+  if (!p) return;
+  const sisaRp = "Rp " + Number(p.saldo).toLocaleString("id-ID");
+  let catatanFinal = "Tutup buku";
+  if (Number(p.saldo) === 0) {
+    if (!confirm("Bersihkan " + p.riwayat.length + " mutasi lunas milik " + p.nama + " (Saldo Rp 0)?\n\n(Pastikan sudah Sync Sheet dulu agar arsip lengkap aman di Sheet)")) return;
+  } else {
+    const urut = [...p.riwayat].reverse();
+    let ketBelumLunas = [];
+    urut.forEach(tx => {
+      if (tx.tipe === "TAMBAH" && tx.catatan && tx.catatan !== "-") ketBelumLunas.push(tx.catatan);
+      if (Number(tx.sisa) <= 0) ketBelumLunas = [];
+    });
+    const unikKet = [...new Set(ketBelumLunas)];
+    const saranCatatan = unikKet.length ? ("Tutup buku (" + unikKet.join(", ") + ")") : "Tutup buku";
+    const pesanSatuKotak = "Ringkas " + p.riwayat.length + " mutasi milik " + p.nama + " jadi 1 baris (" + sisaRp + ")?\n(Pastikan sudah Sync Sheet dulu agar arsip lengkap aman di Sheet)\n\nKeterangan Tutup Buku:";
+    const inputKet = prompt(pesanSatuKotak, saranCatatan);
+    if (inputKet === null) return;
+    catatanFinal = inputKet.trim() || "Tutup buku";
+  }
+  const r = await (await fetch("/api/hutang/ringkas", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: p.id, catatan: catatanFinal })
+  })).json();
+  if (!r.ok) return alert(r.pesan);
+  tampilSemuaRiwayat = false;
+  await loadHutang();
+}
+function renderDetailHutang(){
+  const p=dataHutang.find(x=>x.id===aktifHutangId);if(!p)return tutupCalcHutang();
+  document.getElementById("hc-nama").textContent=p.nama;
+  document.getElementById("hc-wa").textContent=p.wa?("WA: "+p.wa):"Belum ada No. WA";
+  const elS=document.getElementById("hc-saldo");
+  elS.textContent="Rp "+Number(p.saldo).toLocaleString("id-ID");
+  elS.style.color=p.saldo>0?"#f87171":"#4ade80";
+
+  const limit = 10;
+  const daftarTampil = tampilSemuaRiwayat ? p.riwayat : p.riwayat.slice(0, limit);
+  let htmlHeader = "";
+  if (p.riwayat.length > 1) {
+    htmlHeader += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:4px 2px">'
+      + '<small style="color:#94a3b8">Menampilkan ' + daftarTampil.length + ' dari ' + p.riwayat.length + ' mutasi</small>'
+      + '<button class="b3 bs" onclick="ringkasRiwayatHutang()">🧹 Ringkas Saldo</button>'
+      + '</div>';
+  }
+
+  let htmlList = daftarTampil.length ? daftarTampil.map(r=>{
+    const b=r.tipe==="BAYAR";
+    const wrn=b?"#4ade80":"#f87171";
+    const lbl=b?"➖ BAYAR":"➕ HUTANG";
+    const nom="Rp "+Number(r.nominal).toLocaleString("id-ID");
+    const sis="Rp "+Number(r.sisa).toLocaleString("id-ID");
+    const ket=r.catatan?(' <span style="color:#e2e8f0;font-size:12px">('+r.catatan+')</span>'):"";
+    return '<div class="row">'
+      +'<div style="flex:1"><span style="color:'+wrn+';font-weight:bold">'+lbl+': '+nom+'</span>'+ket
+      +'<br><small style="color:#94a3b8">'+r.waktu+' • Sisa: <b>'+sis+'</b></small></div>'
+      +'<div style="display:flex;gap:4px">'
+      +'<button class="b3 bs" data-id="'+r.idTx+'" onclick="editTglHutang(Number(this.dataset.id))">📅</button>'
+      +'<button class="br" data-id="'+r.idTx+'" onclick="hapusTxHutang(Number(this.dataset.id))">✖</button>'
+      +'</div></div>';
+  }).join("") : "<small style='color:#94a3b8'>Belum ada riwayat.</small>";
+
+  if (p.riwayat.length > limit) {
+    const teksTombol = tampilSemuaRiwayat ? "🔼 Tampilkan Ringkas (10 Terakhir)" : ("📜 Lihat Semua (" + p.riwayat.length + " Mutasi)");
+    htmlList += '<button class="b3" style="width:100%;margin-top:8px;padding:8px" onclick="tampilSemuaRiwayat=!tampilSemuaRiwayat;renderDetailHutang()">' + teksTombol + '</button>';
+  }
+
+  document.getElementById("hc-riwayat").innerHTML = htmlHeader + htmlList;
+}
+function formatTglInput(){
+  const v=document.getElementById("hc-tgl")?.value;
+  if(!v)return "";
+  const [y,m,d]=v.split("-");
+  const now=new Date();
+  const z=n=>String(n).padStart(2,"0");
+  return Number(d)+"/"+Number(m)+"/"+y+", "+z(now.getHours())+"."+z(now.getMinutes())+"."+z(now.getSeconds());
+}
+async function editTglHutang(idTx){
+  const p=dataHutang.find(x=>x.id===aktifHutangId);
+  const tx=p?p.riwayat.find(r=>r.idTx===idTx):null;
+  if(!tx)return;
+  const waktuBaru=prompt("1/2 • Ubah tanggal & jam transaksi (klik Oke jika tidak diubah):",tx.waktu);
+  if(waktuBaru===null)return;
+  const catatanBaru=prompt("2/2 • Ubah keterangan transaksi (kosongkan jika ingin dihapus):",tx.catatan||"");
+  if(catatanBaru===null)return;
+  const wFix=waktuBaru.trim()||tx.waktu;
+  const cFix=catatanBaru.trim();
+  if(wFix===tx.waktu && cFix===(tx.catatan||""))return;
+  const r=await(await fetch("/api/hutang/edit-tgl",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:aktifHutangId,idTx,waktuBaru:wFix,catatanBaru:cFix})})).json();
+  if(!r.ok)return alert(r.pesan||"Gagal menyimpan perubahan!");
+  await loadHutang();
+  alert("✅ Tanggal & keterangan transaksi berhasil diperbarui!");
+}
+async function eksekusiHutang(tipe){
+  const rb=parseInt(document.getElementById("hc-input").value||"0",10)||0;if(rb<=0)return alert("Ketik atau tap nominal ribuan dulu!");
+  const r=await(await fetch("/api/hutang/transaksi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:aktifHutangId,tipe,nominal:rb*1000,catatan:document.getElementById("hc-catatan").value.trim(),tglCustom:formatTglInput()})})).json();
+  if(!r.ok)return alert(r.pesan);clearInputHutang();await loadHutang();
+}
+async function hapusTxHutang(idTx){if(!confirm("Hapus baris mutasi ini?"))return;await fetch("/api/hutang/hapus-tx",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:aktifHutangId,idTx})});await loadHutang();}
+async function waHutang(){
+  const p=dataHutang.find(x=>x.id===aktifHutangId);if(!p)return;
+  const noWa=prompt("No. WA tujuan (kosongkan untuk WA Admin):",p.wa||"");if(noWa===null)return;
+  const st=document.getElementById("st-wa-hutang");st.style.display="block";st.textContent="⏳ Mengirim WA...";
+  const r=await(await fetch("/api/hutang/kirim-wa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id,waOverride:noWa.trim()})})).json();st.textContent=r.log;
+}
+function cetakStrukHutang(){
+  const p=dataHutang.find(x=>x.id===aktifHutangId);if(!p)return;
+  const rp=(n)=>"Rp "+Number(n||0).toLocaleString("id-ID"),W=32;
+  const tgh=(t)=>" ".repeat(Math.max(0,Math.floor((W-String(t).substring(0,W).length)/2)))+String(t).substring(0,W);
+  const kk=(k,kn)=>{const s=W-k.length-kn.length;return s>=1?k+" ".repeat(s)+kn:k+"\n"+" ".repeat(Math.max(0,W-kn.length))+kn;};
+  const bts=String(p.periodeWA||"30");const fltMut=bts==="ALL"?p.riwayat:p.riwayat.filter(r=>{const[d,m,y]=String(r.waktu||"").split(",")[0].split("/").map(Number);const t1=new Date(y,m-1,d),t2=new Date();t2.setHours(0,0,0,0);return Math.floor((t2-t1)/86400000)<=Number(bts);});const mut=[...fltMut].reverse().map(r=>kk((r.tipe==="BAYAR"?"- Bayar ":"+ Bon   ")+r.waktu.split(","),rp(r.nominal))+(r.catatan?("\n  ("+r.catatan.substring(0,28)+")"):""));
+  const teks58=[tgh(tk.nm || "BUKU HUTANG"),tgh(tk.al || "Catatan Piutang"),"=".repeat(W),tgh("CATATAN MUTASI HUTANG"),"=".repeat(W),kk("Tanggal:",new Date().toLocaleDateString("id-ID")),"Nama   : "+p.nama.substring(0,23),"-".repeat(W),...(mut.length?mut:["Belum ada transaksi"]),"=".repeat(W),kk("SISA HUTANG",rp(p.saldo)),"=".repeat(W),tgh(p.saldo<=0?"STATUS: LUNAS":"STATUS: BELUM LUNAS"),tgh("Terima Kasih"),"\n\n"].join("\n");
+  window.location.href="rawbt:base64,"+btoa(unescape(encodeURIComponent(teks58)));
+}
+
+loadKontakHP();
+</script>
+
+
+<script>
+const KONTAK_TERTANAM=JSON.parse(localStorage.getItem("kh")||"[]");
+(function(){
+  const inp = document.getElementById("h-baru-nama");
+  const box = document.getElementById("saran-kontak");
+  if (!inp || !box) return;
+  inp.addEventListener("input", function(){
+    const q = this.value.trim().toLowerCase();
+    if (!q) { box.style.display = "none"; return; }
+    const cocok = KONTAK_TERTANAM.filter(x => x.nama.toLowerCase().includes(q) || x.wa.includes(q)).slice(0, 10);
+    if (!cocok.length) { box.style.display = "none"; return; }
+    box.style.display = "block";
+    box.innerHTML = cocok.map(c => {
+      const no0 = "0" + c.wa.slice(2);
+      return '<div style="padding:9px 10px;border-bottom:1px solid #1e293b;cursor:pointer;font-size:13px" data-nm="'+c.nama.replace(/"/g,"")+'" data-no="'+no0+'" onclick="document.getElementById(\'h-baru-nama\').value=this.dataset.nm;document.getElementById(\'h-baru-wa\').value=this.dataset.no;document.getElementById(\'saran-kontak\').style.display=\'none\';"><b>'+c.nama+'</b> <span style="color:#38bdf8">('+no0+')</span></div>';
+    }).join("");
+  });
+})();
+</script>
+
+
+
+
+
+
+<!-- START_PREVIEW -->
+<div id="modal-preview-struk" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999999; align-items:center; justify-content:center; padding:14px;">
+  <div style="background:#1e293b; color:#fff; border-radius:12px; padding:15px; width:100%; max-width:355px; border:1px solid #334155; max-height:92vh; overflow-y:auto;">
+    <div id="prev-judul" style="font-size:15px; font-weight:bold; color:#38bdf8; margin-bottom:8px; text-align:center;">👁️ PRATINJAU STRUK</div>
+    
+    <!-- Area Kertas Struk -->
+    <div id="prev-isi-struk" style="background:#fff; color:#000; padding:11px; border-radius:6px; font-family:monospace; font-size:12px; line-height:1.4; max-height:48vh; overflow-y:auto; white-space:pre-wrap; border:2px dashed #94a3b8;"></div>
+    
+    <!-- Form Edit Tersembunyi di Dalam Pratinjau -->
+    <div id="prev-form-edit" style="display:none; background:#0f172a; padding:10px; border-radius:8px; margin-top:8px; border:1px solid #334155;">
+      <input type="text" id="pe-waktu" placeholder="Waktu (DD/MM/YYYY HH:MM)" oninput="updateLivePreview()" style="width:100%; padding:7px; margin-bottom:6px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+      <input type="text" id="pe-nama" placeholder="Nama Pelanggan" oninput="updateLivePreview()" style="width:100%; padding:7px; margin-bottom:6px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="text" id="pe-id" placeholder="ID Pelanggan" oninput="updateLivePreview()" style="flex:1.2; padding:7px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+        <select id="pe-status" onchange="updateLivePreview()" style="flex:1; padding:7px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:12px;">
+          <option value="LUNAS">LUNAS</option>
+          <option value="BELUM DIBAYAR">BELUM</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="number" id="pe-tagihan" placeholder="Tagihan" oninput="updateLivePreview()" style="flex:1; padding:7px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+        <input type="number" id="pe-admin" placeholder="Admin" oninput="updateLivePreview()" style="flex:1; padding:7px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="text" id="pe-periode" placeholder="Periode (mis. Des 2026)" oninput="updateLivePreview()" style="flex:1; padding:7px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+        <input type="text" id="pe-stand" placeholder="Stand Meter (awal - akhir)" oninput="updateLivePreview()" style="flex:1.2; padding:7px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+      </div>
+      <input type="tel" id="pe-wa" placeholder="No WA Tujuan (Kosong = Admin)" oninput="updateLivePreview()" style="width:100%; padding:7px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+    </div>
+
+    <div id="prev-info-tujuan" style="font-size:11.5px; color:#fbbf24; margin-top:8px; text-align:center;"></div>
+    
+    <div style="display:flex; gap:6px; margin-top:10px;">
+      <button type="button" onclick="document.getElementById('modal-preview-struk').style.display='none'" style="flex:0.8; padding:10px 6px; border:none; border-radius:8px; background:#475569; color:#fff; font-weight:bold; font-size:12px;">✖️ Batal</button>
+      <button type="button" id="btn-toggle-edit-prev" onclick="toggleEditPreview()" style="flex:0.9; padding:10px 6px; border:none; border-radius:8px; background:#d97706; color:#fff; font-weight:bold; font-size:12px;">✏️ Edit</button>
+      <button type="button" id="btn-konfirmasi-aksi" style="flex:1.4; padding:10px 6px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-weight:bold; font-size:12px;">✅ Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let currentItem = null;
+  let currentMode = 'CETAK';
+
+  function buatTeksPreview(it) {
+    const nm = String(it.nama || "-").toUpperCase();
+    const id = String(it.id_pel || it.idpel || "-").replace(/^'/, "");
+    const isTok = Boolean(it.token || nm.includes("TOKEN"));
+    const isNet = Boolean(nm.includes("INDIHOME") || nm.includes("HIFI") || nm.includes("FIRST") || nm.includes("INTERNET") || it.jenis === "INTERNET");
+    let jdl = "STRUK TAGIHAN PLN", lbl = "Tagihan PLN";
+    if (isTok) { jdl = "STRUK TOKEN LISTRIK PLN"; lbl = "Nominal Token"; }
+    else if (isNet) { jdl = "STRUK TAGIHAN INTERNET"; lbl = "Tagihan Internet"; }
+    else if (nm.includes("PDAM") || it.jenis === "PDAM" || (id.replace(/[^0-9]/g,"").length > 0 && id.replace(/[^0-9]/g,"").length !== 12)) { jdl = "STRUK TAGIHAN PDAM"; lbl = "Tagihan PDAM"; }
+    const rp = (n) => "Rp " + (parseInt(String(n || 0).replace(/[^0-9]/g, ""), 10) || 0).toLocaleString("id-ID");
+    const W = 32;
+    const kk = (k, kn) => { const s = W - k.length - kn.length; return s >= 1 ? k + " ".repeat(s) + kn : k + "\n" + " ".repeat(Math.max(0, W - kn.length)) + kn; };
+    const st = String(it.status || "LUNAS").replace(/\s*\(dr_jong cell\)/gi, "").toUpperCase();
+    const standVal = String(it.stand_meter || "").trim();
+
+    const headerHtml = '<div style="text-align:center;">' +
+      '<div style="font-weight:900;font-size:15px;letter-spacing:0.5px;">DR_JONG CELL</div>' +
+      'Jl. Krapyak Raya no. 3<br>' +
+      'Hp: 085643485704<br>' +
+      '================================<br>' +
+      '<b>' + jdl + '</b><br>' +
+      '================================</div>';
+
+    const isiBaris = [
+      "Waktu   : " + String(it.waktu || "-").split(",").at(0),
+      "ID Pel  : " + id,
+      "Nama    : " + String(it.nama || "-").substring(0, 22),
+      (isTok ? "TOKEN   :\n" + it.token : "Periode : " + String(it.periode || "-"))
+    ];
+
+    if (!isNet && !isTok && standVal && standVal !== "-") {
+      isiBaris.push("Stand   : " + standVal);
+    }
+
+    isiBaris.push(
+      "-".repeat(W),
+      kk(lbl, rp(it.tagihan)),
+      kk("Biaya Admin", rp(it.admin)),
+      "=".repeat(W),
+      kk("TOTAL BAYAR", rp(it.total_bayar)),
+      "=".repeat(W)
+    );
+
+    const footerHtml = '<div style="text-align:center;">' +
+      'Status: <b>' + st + '</b><br>' +
+      'Terima Kasih</div>';
+
+    return headerHtml + isiBaris.join("\n") + "\n" + footerHtml;
+  }
+
+  window.toggleEditPreview = async function() {
+    const f = document.getElementById('prev-form-edit'), b = document.getElementById('btn-toggle-edit-prev');
+    const buka = f.style.display === 'none';
+    f.style.display = buka ? 'block' : 'none';
+    if (b) { b.innerHTML = buka ? '💾 Simpan' : '✏️ Edit'; b.style.background = buka ? '#16a34a' : '#d97706'; }
+    if (!buka && currentItem) {
+      if (typeof updateLivePreview === 'function') updateLivePreview();
+      if (b) b.innerHTML = '⏳ Menyimpan...';
+      try {
+        const blnEl = document.getElementById('bulan') || document.querySelector('select[onchange*="loadSheet"]');
+        const r = await (await fetch('/api/edit-struk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bulan: blnEl ? blnEl.value : '', old_id_pel: currentItem._oldId || currentItem.id_pel, id_pel: currentItem.id_pel, waktu: currentItem.waktu, nama: currentItem.nama, periode: currentItem.periode, stand_meter: currentItem.stand_meter, tagihan: currentItem.tagihan, admin: currentItem.admin, status: currentItem.status }) })).json();
+        currentItem._oldId = String(currentItem.id_pel || '').replace(/^'/, '');
+        if (!r.ok) alert(r.pesan);
+      } catch (e) {}
+      if (b) { b.innerHTML = '✏️ Edit'; b.style.background = '#d97706'; }
+    }
+  };
+
+  window.updateLivePreview = function() {
+    if (!currentItem) return;
+    const wInp = document.getElementById('pe-waktu'); if (wInp && wInp.value.trim()) currentItem.waktu = wInp.value.trim();
+    currentItem.nama = document.getElementById('pe-nama').value;
+    currentItem.id_pel = document.getElementById('pe-id').value;
+    const perInp = document.getElementById('pe-periode'); if (perInp) currentItem.periode = perInp.value.trim() || '-';
+    const stInp = document.getElementById('pe-stand'); if (stInp) currentItem.stand_meter = stInp.value.trim() || '-';
+    currentItem.status = document.getElementById('pe-status').value;
+    currentItem.tagihan = Number(document.getElementById('pe-tagihan').value || 0);
+    currentItem.admin = Number(document.getElementById('pe-admin').value || 0);
+    currentItem.total_bayar = currentItem.tagihan + currentItem.admin;
+    const waVal = document.getElementById('pe-wa').value.trim();
+    if (waVal) currentItem.waTarget = waVal; else delete currentItem.waTarget;
+
+    document.getElementById('prev-isi-struk').innerHTML = buatTeksPreview(currentItem);
+    if (typeof render === 'function') render();
+    if (currentMode === 'WA') {
+      document.getElementById('prev-info-tujuan').textContent = 'Tujuan: ' + (currentItem.waTarget ? 'WA Pelanggan (' + currentItem.waTarget + ')' : 'WA Admin (085643485704)');
+    }
+  };
+
+  window.tampilkanPreviewStruk = function(mode, item, aksiLanjut) {
+    currentMode = mode;
+    currentItem = item;
+    currentItem._oldId = String(item.id_pel || item.idpel || '').replace(/^'/, '');
+    document.getElementById('prev-form-edit').style.display = 'none';
+    
+    // Isi kolom edit dengan data awal
+    document.getElementById('pe-waktu').value = formatWaktuStruk(item.waktu);
+    const bEd = document.getElementById('btn-toggle-edit-prev'); if (bEd) { bEd.innerHTML = '✏️ Edit'; bEd.style.background = '#d97706'; }
+    document.getElementById('pe-nama').value = item.nama || '';
+    document.getElementById('pe-id').value = String(item.id_pel || item.idpel || '').replace(/^'/, '');
+    if (document.getElementById('pe-periode')) document.getElementById('pe-periode').value = item.periode || '';
+    if (document.getElementById('pe-stand')) document.getElementById('pe-stand').value = item.stand_meter || item.standMeter || '';
+    document.getElementById('pe-status').value = String(item.status || '').toUpperCase().includes('BELUM') ? 'BELUM DIBAYAR' : 'LUNAS';
+    document.getElementById('pe-tagihan').value = parseInt(String(item.tagihan || 0).replace(/[^0-9]/g, ''), 10) || 0;
+    document.getElementById('pe-admin').value = parseInt(String(item.admin || 0).replace(/[^0-9]/g, ''), 10) || 0;
+    document.getElementById('pe-wa').value = item.waTarget || '';
+
+    document.getElementById('prev-isi-struk').innerHTML = buatTeksPreview(item);
+    const judul = document.getElementById('prev-judul');
+    const info = document.getElementById('prev-info-tujuan');
+    const btn = document.getElementById('btn-konfirmasi-aksi');
+
+    if (mode === 'WA') {
+      judul.textContent = '📲 PRATINJAU KIRIM WHATSAPP'; judul.style.color = '#4ade80';
+      info.textContent = 'Tujuan: ' + (item.waTarget ? 'WA Pelanggan (' + item.waTarget + ')' : 'WA Admin (085643485704)');
+      btn.textContent = '🚀 Ya, Kirim WA'; btn.style.background = '#16a34a';
+    } else {
+      judul.textContent = '🖨️ PRATINJAU CETAK 58MM'; judul.style.color = '#38bdf8';
+      info.textContent = 'Pastikan printer thermal Bluetooth aktif.';
+      btn.textContent = '🖨️ Ya, Cetak'; btn.style.background = '#0284c7';
+    }
+
+    btn.onclick = function() {
+      document.getElementById('modal-preview-struk').style.display = 'none';
+      if (typeof renderList === 'function') renderList();
+      aksiLanjut();
+    };
+    document.getElementById('modal-preview-struk').style.display = 'flex';
+  };
+
+  window.addEventListener('load', () => {
+    if (typeof window.jalankanThermer === 'function' && !window.jalankanThermer._wrapped) {
+      const asliCetak = window.jalankanThermer; window.jalankanThermer._asli = asliCetak;
+      window.jalankanThermer = function(it) { tampilkanPreviewStruk('CETAK', it, () => asliCetak(it)); };
+      window.jalankanThermer._wrapped = true;
+    }
+    if (typeof window.kirimWA === 'function' && !window.kirimWA._wrapped) {
+      const asliWA = window.kirimWA;
+      window.kirimWA = function(i) {
+        const it = (typeof dts !== 'undefined' && dts[i]) ? dts[i] : null;
+        if (!it) return asliWA(i);
+        tampilkanPreviewStruk('WA', it, () => asliWA(i));
+      };
+      window.kirimWA._wrapped = true;
+    }
+  });
+})();
+</script>
+<!-- END_PREVIEW -->
+<script>
+function formatWaktuStruk(raw) {
+  const s = String(raw || "-").trim();
+  if (!s || s === "-") return "-";
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Jakarta" }) + " " + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" }).replace(".", ":");
+  }
+  const m = s.match(/(\d{1,2}\/\d{1,2}\/\d{4})[,\s]+(\d{1,2})[:.](\d{2})/);
+  return m ? m.at(1) + " " + m.at(2).padStart(2, "0") + ":" + m.at(3) : s;
+}
+function bacaB64(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
+const batchScan = { PLN: [], PDAM: [], NET: [] };
+function delScan(b) { const t = b.dataset.t; batchScan[t].splice(Number(b.dataset.i), 1); rScan(t); }
+function updScan(el) { batchScan[el.dataset.t].at(Number(el.dataset.i))[el.dataset.f] = el.value; }
+function rScan(t) {
+  const c = document.getElementById("list-ss-" + t.toLowerCase());
+  if (!c) return;
+  c.innerHTML = batchScan[t].map((it, i) => {
+    const a = 'data-t="' + t + '" data-i="' + i + '"', idVal = t === "PLN" ? it.id_pel : it.idpel, idFld = t === "PLN" ? "id_pel" : "idpel";
+    return '<div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><b style="color:#4ade80">#'+(i+1)+' '+(it.nama||"-")+'</b><button type="button" '+a+' onclick="delScan(this)" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 6px">Hapus</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><input value="'+idVal+'" '+a+' data-f="'+idFld+'" onchange="updScan(this)" placeholder="ID Pel"><input value="'+it.nama+'" '+a+' data-f="nama" onchange="updScan(this)" placeholder="Nama"><input value="'+it.periode+'" '+a+' data-f="periode" onchange="updScan(this)" placeholder="Periode"><input value="'+it.stand_meter+'" '+a+' data-f="stand_meter" onchange="updScan(this)" placeholder="Stand"><input type="number" value="'+it.tagihan+'" '+a+' data-f="tagihan" onchange="updScan(this)" placeholder="Tagihan"><select '+a+' data-f="status" onchange="updScan(this)"><option value="LUNAS"'+(it.status==="LUNAS"?" selected":"")+'>LUNAS</option><option value="BELUM LUNAS"'+(it.status==="BELUM LUNAS"?" selected":"")+'>BELUM LUNAS</option></select></div></div>';
+  }).join("");
+}
+</script><script>
+async function scanAll(inp, t) {
+  if (!inp.files || !inp.files.length) return;
+  const k = t.toLowerCase(), tot = inp.files.length, b = document.getElementById("box-ss-"+k), p = document.getElementById("prog-ss-"+k);
+  b.style.display = "block"; batchScan[t] = []; rScan(t);
+  const wil = document.getElementById("pdam-wil") ? document.getElementById("pdam-wil").value : "sleman";
+  const prv = document.getElementById("net-prov") ? document.getElementById("net-prov").value : "INDIHOME";
+  for (let i = 0; i < tot; i++) {
+    p.textContent = "⏳ Membaca SS " + (i+1) + "/" + tot + "...";
+    try {
+      const b64 = await bacaB64(inp.files.item(i));
+      const r = await (await fetch("/api/baca-ss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: b64 }) })).json();
+      if (r.ok && r.data) {
+        const up = String(r.raw || "").toUpperCase();
+        const dp = up.includes("HIFI") ? "HIFI" : (up.includes("FIRST") ? "FIRSTMEDIA" : (up.includes("INDIHOME") ? "INDIHOME" : prv));
+        if (r.data.id_pel && batchScan[t].some(x => x.id_pel === r.data.id_pel)) continue;
+        batchScan[t].push({ wilayah: wil, provider: dp, id_pel: r.data.id_pel||"", idpel: r.data.id_pel||"", nama: r.data.nama||"", periode: r.data.periode||"", stand_meter: r.data.stand_meter||"-", tagihan: r.data.tagihan||0, admin: t==="PLN"?4200:(t==="PDAM"?3500:(dp==="INDIHOME"?3500:4000)), status: r.data.status||"BELUM LUNAS" });
+        rScan(t);
+      }
+    } catch (e) {}
+  }
+  p.textContent = "✅ " + batchScan[t].length + "/" + tot + " SS terbaca"; inp.value = "";
+}
+let savingBatch = false;
+async function saveAll(t) {
+  if (savingBatch) return;
+  const list = batchScan[t]; if (!list.length) return;
+  savingBatch = true;
+  const k = t.toLowerCase(), p = document.getElementById("prog-ss-"+k), url = t === "PLN" ? "/api/simpan-pln-ss" : (t === "PDAM" ? "/api/simpan-pdam" : "/api/simpan-internet");
+  let ok = 0;
+  for (let i = 0; i < list.length; i++) {
+    p.textContent = "💾 Menyimpan " + (i+1) + "/" + list.length + "...";
+    try { const r = await (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(list.at(i)) })).json(); if (r.ok) { ok++; if (typeof dts !== "undefined" && r.data) dts.unshift(r.data); } } catch (e) {}
+  }
+  alert("✅ " + ok + " struk " + t + " tersimpan ke Sheet!");
+  document.getElementById("box-ss-"+k).style.display = "none"; batchScan[t] = [];
+  savingBatch = false;
+  if (typeof render === "function") render(); if (typeof loadSheet === "function") loadSheet();
+}
+(function() {
+  const b1 = document.querySelector('button[onclick*="cetakTes"]'); if (b1) b1.insertAdjacentHTML("afterend", decodeURIComponent(escape(atob("PGlucHV0IHR5cGU9ImZpbGUiIGlkPSJpbnAtc3MtcGxuIiBhY2NlcHQ9ImltYWdlLyoiIG11bHRpcGxlIHN0eWxlPSJkaXNwbGF5Om5vbmUiIG9uY2hhbmdlPSJzY2FuQWxsKHRoaXMsJ1BMTicpIj48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9ImIyIiBzdHlsZT0iYmFja2dyb3VuZDojMDU5NjY5O2dyaWQtY29sdW1uOnNwYW4gMiIgb25jbGljaz0iZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2lucC1zcy1wbG4nKS5jbGljaygpIj7wn5O3IFNjYW4gQmFueWFrIFNTIFRhZ2loYW48L2J1dHRvbj48ZGl2IGlkPSJib3gtc3MtcGxuIiBzdHlsZT0iZGlzcGxheTpub25lO2dyaWQtY29sdW1uOnNwYW4gMjtiYWNrZ3JvdW5kOiMxZTI5M2I7Ym9yZGVyOjFweCBzb2xpZCAjMzhiZGY4O2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjEwcHg7bWFyZ2luOjhweCAwO3RleHQtYWxpZ246bGVmdCI+PGRpdiBpZD0icHJvZy1zcy1wbG4iIHN0eWxlPSJmb250LXdlaWdodDpib2xkO2NvbG9yOiMzOGJkZjg7bWFyZ2luLWJvdHRvbTo2cHg7Zm9udC1zaXplOjEzcHgiPjwvZGl2PjxkaXYgaWQ9Imxpc3Qtc3MtcGxuIiBzdHlsZT0iZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjtnYXA6NnB4O21heC1oZWlnaHQ6MzAwcHg7b3ZlcmZsb3cteTphdXRvIj48L2Rpdj48ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7Z2FwOjhweDttYXJnaW4tdG9wOjhweCI+PGJ1dHRvbiB0eXBlPSJidXR0b24iIGNsYXNzPSJiMiIgc3R5bGU9ImZsZXg6MTtiYWNrZ3JvdW5kOiMyNTYzZWIiIG9uY2xpY2s9InNhdmVBbGwoJ1BMTicpIj7wn5K+IFNpbXBhbiBTZW11YSBQTE48L2J1dHRvbj48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9ImJyIiBvbmNsaWNrPSJkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYm94LXNzLXBsbicpLnN0eWxlLmRpc3BsYXk9J25vbmUnIj5CYXRhbDwvYnV0dG9uPjwvZGl2PjwvZGl2Pg=="))));
+  const b2 = document.querySelector('#t-pdam button[onclick*="cekPdam"]'); if (b2) b2.insertAdjacentHTML("afterend", decodeURIComponent(escape(atob("PGlucHV0IHR5cGU9ImZpbGUiIGlkPSJpbnAtc3MtcGRhbSIgYWNjZXB0PSJpbWFnZS8qIiBtdWx0aXBsZSBzdHlsZT0iZGlzcGxheTpub25lIiBvbmNoYW5nZT0ic2NhbkFsbCh0aGlzLCdQREFNJykiPjxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iYjIgYmYiIHN0eWxlPSJiYWNrZ3JvdW5kOiMwNTk2Njk7bWFyZ2luLXRvcDo4cHgiIG9uY2xpY2s9ImRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdpbnAtc3MtcGRhbScpLmNsaWNrKCkiPvCfk7cgU2NhbiBCYW55YWsgU1MgUERBTTwvYnV0dG9uPjxkaXYgaWQ9ImJveC1zcy1wZGFtIiBzdHlsZT0iZGlzcGxheTpub25lO2JhY2tncm91bmQ6IzFlMjkzYjtib3JkZXI6MXB4IHNvbGlkICMzOGJkZjg7Ym9yZGVyLXJhZGl1czoxMHB4O3BhZGRpbmc6MTBweDttYXJnaW4tdG9wOjhweDt0ZXh0LWFsaWduOmxlZnQiPjxkaXYgaWQ9InByb2ctc3MtcGRhbSIgc3R5bGU9ImZvbnQtd2VpZ2h0OmJvbGQ7Y29sb3I6IzM4YmRmODttYXJnaW4tYm90dG9tOjZweDtmb250LXNpemU6MTNweCI+PC9kaXY+PGRpdiBpZD0ibGlzdC1zcy1wZGFtIiBzdHlsZT0iZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjtnYXA6NnB4O21heC1oZWlnaHQ6MzAwcHg7b3ZlcmZsb3cteTphdXRvIj48L2Rpdj48ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7Z2FwOjhweDttYXJnaW4tdG9wOjhweCI+PGJ1dHRvbiB0eXBlPSJidXR0b24iIGNsYXNzPSJiMiIgc3R5bGU9ImZsZXg6MTtiYWNrZ3JvdW5kOiMwMjg0YzciIG9uY2xpY2s9InNhdmVBbGwoJ1BEQU0nKSI+8J+SviBTaW1wYW4gU2VtdWEgUERBTTwvYnV0dG9uPjxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iYnIiIG9uY2xpY2s9ImRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdib3gtc3MtcGRhbScpLnN0eWxlLmRpc3BsYXk9J25vbmUnIj5CYXRhbDwvYnV0dG9uPjwvZGl2PjwvZGl2Pg=="))));
+  const b3 = document.querySelector('#t-net button[onclick*="cekPortalNet"]'); if (b3) b3.insertAdjacentHTML("afterend", decodeURIComponent(escape(atob("PGlucHV0IHR5cGU9ImZpbGUiIGlkPSJpbnAtc3MtbmV0IiBhY2NlcHQ9ImltYWdlLyoiIG11bHRpcGxlIHN0eWxlPSJkaXNwbGF5Om5vbmUiIG9uY2hhbmdlPSJzY2FuQWxsKHRoaXMsJ05FVCcpIj48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9ImIyIGJmIiBzdHlsZT0iYmFja2dyb3VuZDojMDU5NjY5O21hcmdpbi10b3A6OHB4IiBvbmNsaWNrPSJkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaW5wLXNzLW5ldCcpLmNsaWNrKCkiPvCfk7cgU2NhbiBCYW55YWsgU1MgSW50ZXJuZXQ8L2J1dHRvbj48ZGl2IGlkPSJib3gtc3MtbmV0IiBzdHlsZT0iZGlzcGxheTpub25lO2JhY2tncm91bmQ6IzFlMjkzYjtib3JkZXI6MXB4IHNvbGlkICNjMDg0ZmM7Ym9yZGVyLXJhZGl1czoxMHB4O3BhZGRpbmc6MTBweDttYXJnaW4tdG9wOjhweDt0ZXh0LWFsaWduOmxlZnQiPjxkaXYgaWQ9InByb2ctc3MtbmV0IiBzdHlsZT0iZm9udC13ZWlnaHQ6Ym9sZDtjb2xvcjojYzA4NGZjO21hcmdpbi1ib3R0b206NnB4O2ZvbnQtc2l6ZToxM3B4Ij48L2Rpdj48ZGl2IGlkPSJsaXN0LXNzLW5ldCIgc3R5bGU9ImRpc3BsYXk6ZmxleDtmbGV4LWRpcmVjdGlvbjpjb2x1bW47Z2FwOjZweDttYXgtaGVpZ2h0OjMwMHB4O292ZXJmbG93LXk6YXV0byI+PC9kaXY+PGRpdiBzdHlsZT0iZGlzcGxheTpmbGV4O2dhcDo4cHg7bWFyZ2luLXRvcDo4cHgiPjxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iYjIiIHN0eWxlPSJmbGV4OjE7YmFja2dyb3VuZDojN2MzYWVkIiBvbmNsaWNrPSJzYXZlQWxsKCdORVQnKSI+8J+SviBTaW1wYW4gU2VtdWEgSW50ZXJuZXQ8L2J1dHRvbj48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9ImJyIiBvbmNsaWNrPSJkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYm94LXNzLW5ldCcpLnN0eWxlLmRpc3BsYXk9J25vbmUnIj5CYXRhbDwvYnV0dG9uPjwvZGl2PjwvZGl2Pg=="))));
+})();
+</script><script>
+async function hapusStruk(i) {
+  const it = (typeof dts !== "undefined" && dts.at(i)) ? dts.at(i) : null;
+  if (!it) return;
+  if (!confirm("Yakin hapus struk " + (it.nama || it.id_pel) + " dari daftar & Google Sheets?")) return;
+  const blnEl = document.querySelector('select[onchange*="loadSheet"]') || document.getElementById('bulan-sheet');
+  const bulan = blnEl ? blnEl.value : "";
+  dts.splice(i, 1);
+  if (typeof render === "function") render();
+  try {
+    const r = await (await fetch("/api/hapus-struk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bulan, id_pel: it.id_pel || it.idpel, nama: it.nama })
+    })).json();
+    if (!r.ok) alert(r.pesan);
+  } catch (e) {
+    alert("Terhapus di layar, gagal koneksi ke Sheet: " + e.message);
+  }
+}
+</script>
+
+
+
+<!-- START_PREVIEW_HUTANG -->
+<div id="modal-preview-hutang" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999999; align-items:center; justify-content:center; padding:14px;">
+  <div style="background:#1e293b; color:#fff; border-radius:12px; padding:15px; width:100%; max-width:355px; border:1px solid #334155; max-height:92vh; overflow-y:auto;">
+    <div id="ph-judul" style="font-size:15px; font-weight:bold; color:#38bdf8; margin-bottom:8px; text-align:center;">👁️ PRATINJAU MUTASI HUTANG</div>
+    
+    <div id="ph-isi-struk" style="background:#fff; color:#000; padding:11px; border-radius:6px; font-family:monospace; font-size:12px; line-height:1.4; max-height:46vh; overflow-y:auto; white-space:pre-wrap; border:2px dashed #94a3b8;"></div>
+    
+    <div style="background:#0f172a; padding:10px; border-radius:8px; margin-top:8px; border:1px solid #334155;">
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">Rentang Riwayat Mutasi:</div>
+      <select id="ph-periode" onchange="refreshPreviewHutang()" style="width:100%; padding:7px; margin-bottom:6px; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:12px;">
+        <option value="1">1 Hari Terakhir</option>
+        <option value="3">3 Hari Terakhir</option>
+        <option value="7">1 Minggu (7 Hari)</option>
+        <option value="14">2 Minggu (14 Hari)</option>
+        <option value="30">1 Bulan (30 Hari)</option>
+        <option value="90">3 Bulan (90 Hari)</option>
+        <option value="ALL">Semua Riwayat</option>
+      </select>
+      <div id="ph-box-wa">
+        <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">No. WA Tujuan (Kosong = WA Admin):</div>
+        <input type="tel" id="ph-wa" placeholder="08xxx" oninput="updateInfoWaHutang()" style="width:100%; padding:7px; margin-bottom:0; border-radius:5px; border:1px solid #334155; background:#1e293b; color:#fff; box-sizing:border-box; font-size:12px;">
+      </div>
+    </div>
+
+    <div id="ph-info-tujuan" style="font-size:11.5px; color:#fbbf24; margin-top:8px; text-align:center;"></div>
+    
+    <div style="display:flex; gap:6px; margin-top:10px;">
+      <button type="button" onclick="document.getElementById('modal-preview-hutang').style.display='none'" style="flex:0.8; padding:10px 6px; border:none; border-radius:8px; background:#475569; color:#fff; font-weight:bold; font-size:12px;">✖️ Batal</button>
+      <button type="button" id="btn-ph-aksi" style="flex:1.5; padding:10px 6px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-weight:bold; font-size:12px;">✅ Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let phPelanggan = null;
+  let phMode = 'WA';
+
+  function wrapCatatan(txt) {
+    const bersih = String(txt || "").replace(/^\(+|\)+$/g, "").trim();
+    if (!bersih) return "";
+    const kata = ("(" + bersih + ")").split(/\s+/);
+    const baris = [];
+    let cur = "";
+    for (let i = 0; i < kata.length; i++) {
+      const k = kata.at(i);
+      if ((cur + " " + k).trim().length <= 29) {
+        cur = (cur ? cur + " " : "") + k;
+      } else {
+        if (cur) baris.push("  " + cur);
+        cur = k.length > 29 ? k.substring(0, 29) : k;
+      }
+    }
+    if (cur) baris.push("  " + cur);
+    return baris.join(String.fromCharCode(10));
+  }
+
+  function susunTeksStrukHutang(p, batasHari) {
+    const NL = String.fromCharCode(10);
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const W = 32;
+    const tgh = (t) => " ".repeat(Math.max(0, Math.floor((W - String(t).substring(0, W).length) / 2))) + String(t).substring(0, W);
+    const kk = (k, kn) => {
+      const s = W - k.length - kn.length;
+      return s >= 1 ? k + " ".repeat(s) + kn : k + NL + " ".repeat(Math.max(0, W - kn.length)) + kn;
+    };
+
+    const bts = String(batasHari || "30");
+    const fltMut = bts === "ALL" ? p.riwayat : p.riwayat.filter(r => {
+      const tglPart = String(r.waktu || "").split(",").at(0);
+      const parts = tglPart.split("/").map(Number);
+      const t1 = new Date(parts.at(2), parts.at(1) - 1, parts.at(0));
+      const t2 = new Date();
+      t2.setHours(0, 0, 0, 0);
+      return Math.floor((t2 - t1) / 86400000) <= Number(bts);
+    });
+
+    const mut = [...fltMut].reverse().map(r => {
+      const tgl = String(r.waktu || "-").split(",").at(0);
+      const barisUtama = kk((r.tipe === "BAYAR" ? "- Bayar " : "+ Bon   ") + tgl, rp(r.nominal));
+      const catatanWrapped = wrapCatatan(r.catatan);
+      return catatanWrapped ? (barisUtama + NL + catatanWrapped) : barisUtama;
+    });
+
+    return [
+      tgh(tk.nm || "BUKU HUTANG"),
+      tgh(tk.al || "Catatan Piutang"),
+      "=".repeat(W),
+      tgh("CATATAN MUTASI HUTANG"),
+      "=".repeat(W),
+      kk("Tanggal:", new Date().toLocaleDateString("id-ID")),
+      "Nama   : " + String(p.nama || "-").substring(0, 23),
+      "-".repeat(W),
+      ...(mut.length ? mut : ["Belum ada transaksi di rentang ini"]),
+      "=".repeat(W),
+      kk("SISA HUTANG", rp(p.saldo)),
+      "=".repeat(W),
+      tgh(Number(p.saldo) <= 0 ? "STATUS: LUNAS" : "STATUS: BELUM LUNAS"),
+      tgh("Terima Kasih")
+    ].join(NL);
+  }
+
+  window.updateInfoWaHutang = function() {
+    if (phMode !== 'WA') return;
+    const waVal = document.getElementById('ph-wa').value.trim();
+    document.getElementById('ph-info-tujuan').textContent =
+      'Tujuan: ' + (waVal ? 'WA Pelanggan (' + waVal + ')' : 'WA Admin (085643485704)');
+  };
+
+  window.refreshPreviewHutang = function() {
+    if (!phPelanggan) return;
+    const per = document.getElementById('ph-periode').value;
+    document.getElementById('ph-isi-struk').textContent = susunTeksStrukHutang(phPelanggan, per);
+  };
+
+  window.bukaPreviewHutang = function(mode) {
+    const p = (typeof dataHutang !== 'undefined' && typeof aktifHutangId !== 'undefined')
+      ? dataHutang.find(x => x.id === aktifHutangId)
+      : null;
+    if (!p) return alert("Data pelanggan tidak ditemukan!");
+
+    phPelanggan = p;
+    phMode = mode;
+
+    const selPer = document.getElementById('ph-periode');
+    const defPer = String(p.periodeWA || "30");
+    if (![...selPer.options].some(o => o.value === defPer)) {
+      const opt = document.createElement('option');
+      opt.value = defPer;
+      opt.textContent = defPer + " Hari Terakhir";
+      selPer.appendChild(opt);
+    }
+    selPer.value = defPer;
+
+    document.getElementById('ph-wa').value = p.wa || "";
+    refreshPreviewHutang();
+
+    const judul = document.getElementById('ph-judul');
+    const boxWa = document.getElementById('ph-box-wa');
+    const info = document.getElementById('ph-info-tujuan');
+    const btn = document.getElementById('btn-ph-aksi');
+
+    if (mode === 'WA') {
+      judul.textContent = '📲 PRATINJAU KIRIM WA HUTANG';
+      judul.style.color = '#4ade80';
+      boxWa.style.display = 'block';
+      updateInfoWaHutang();
+      btn.textContent = '🚀 Ya, Kirim WA';
+      btn.style.background = '#16a34a';
+      btn.onclick = async function() {
+        const waTarget = document.getElementById('ph-wa').value.trim();
+        const perDipilih = document.getElementById('ph-periode').value;
+        document.getElementById('modal-preview-hutang').style.display = 'none';
+
+        if (perDipilih !== String(p.periodeWA || "30")) {
+          p.periodeWA = perDipilih;
+          await fetch("/api/hutang/edit-orang", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: p.id, nama: p.nama, wa: p.wa || "", periodeWA: perDipilih })
+          }).catch(() => {});
+        }
+
+        const st = document.getElementById("st-wa-hutang");
+        st.style.display = "block";
+        st.textContent = "⏳ Mengirim gambar catatan hutang ke WA...";
+        const r = await (await fetch("/api/hutang/kirim-wa", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: p.id, waOverride: waTarget })
+        })).json();
+        st.textContent = r.log;
+      };
+    } else {
+      judul.textContent = '🖨️ PRATINJAU CETAK HUTANG 58MM';
+      judul.style.color = '#38bdf8';
+      boxWa.style.display = 'none';
+      info.textContent = 'Pastikan printer thermal Bluetooth aktif.';
+      btn.textContent = '🖨️ Ya, Cetak';
+      btn.style.background = '#0284c7';
+      btn.onclick = function() {
+        const NL = String.fromCharCode(10);
+        const perDipilih = document.getElementById('ph-periode').value;
+        document.getElementById('modal-preview-hutang').style.display = 'none';
+        const teks58 = susunTeksStrukHutang(p, perDipilih) + NL + NL + NL;
+        window.location.href = "rawbt:base64," + btoa(unescape(encodeURIComponent(teks58)));
+      };
+    }
+
+    document.getElementById('modal-preview-hutang').style.display = 'flex';
+  };
+
+  window.waHutang = function() { bukaPreviewHutang('WA'); };
+  window.cetakStrukHutang = function() { bukaPreviewHutang('CETAK'); };
+})();
+</script>
+<!-- END_PREVIEW_HUTANG -->
+
+
+<div id="modal-toko-cloud" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#1e293b;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:380px;border:1px solid #38bdf8;max-height:90vh;overflow-y:auto">
+    <div style="font-size:16px;font-weight:bold;color:#38bdf8;text-align:center;margin-bottom:10px">⚙️ PENGATURAN TOKO & GOOGLE SHEETS</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Nama Warung / Toko:</div>
+    <input id="inp-tk-nm" placeholder="Contoh: Warung Berkah">
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Alamat / No. WA:</div>
+    <input id="inp-tk-al" placeholder="Contoh: Jl. Merdeka No. 10 • 0812xxx">
+    <div style="border-top:1px dashed #475569;margin:10px 0;padding-top:10px">
+      <div style="font-size:12.5px;font-weight:bold;color:#4ade80;margin-bottom:4px">☁️ Sambung Google Sheets Sendiri (Opsional)</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;line-height:1.4">
+        1. Ketuk <b>Buat Salinan Template Sheet</b> di bawah (kode sudah terpasang otomatis).<br>
+        2. Buka <b>Ekstensi &gt; Apps Script &gt; Terapkan &gt; Deployment baru &gt; Web App (Akses: Siapa saja)</b>.<br>
+        3. Izinkan akses (<i>Lanjutan &gt; Buka proyek</i>), lalu tempel URL <b>/exec</b> di bawah ini:
+      </div>
+      <a href="https://docs.google.com/spreadsheets/d/1jcG4hzXVXUtsv4AeXg5DXZYQqyqAwGaKkLsgRppOKmk/copy" target="_blank" style="display:block;text-align:center;background:#d97706;color:#fff;text-decoration:none;padding:10px;border-radius:10px;font-weight:bold;font-size:12.5px;margin-bottom:6px">📄 Buat Salinan Template Sheet (1-Klik)</a>
+      <button type="button" class="b1 bs bf" style="margin-bottom:8px;background:#334155" onclick="salinKodeGASWarung()">📋 Salin Kode Manual (Cadangan)</button>
+      <input id="inp-tk-gas" placeholder="Tempel URL Web App (/exec)...">
+      <div class="grid" style="margin-top:4px">
+        <button type="button" class="b2 bs" onclick="syncSheetWarung('push')">⬆️ Kirim ke Sheet</button>
+        <button type="button" class="b1 bs" onclick="syncSheetWarung('pull')">⬇️ Tarik dari Sheet</button>
+      </div>
+      <div id="st-gas-warung" style="font-size:11.5px;color:#fbbf24;margin-top:6px;text-align:center"></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <button type="button" class="br" style="padding:10px" onclick="document.getElementById('modal-toko-cloud').style.display='none'">✖️ Tutup</button>
+      <button type="button" class="b2" style="padding:10px" onclick="simpanPengaturanToko()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+<script>
+const KODE_GAS_WARUNG = atob("ZnVuY3Rpb24gZG9HZXQoZSkgewogIHZhciBzcyA9IFNwcmVhZHNoZWV0QXBwLmdldEFjdGl2ZVNwcmVhZHNoZWV0KCk7CiAgaWYgKGUgJiYgZS5wYXJhbWV0ZXIgJiYgZS5wYXJhbWV0ZXIucGFnZSA9PT0gImh1dGFuZyIpIHsKICAgIHZhciBodG1sID0gSHRtbFNlcnZpY2UuY3JlYXRlSHRtbE91dHB1dChnZXRIdG1sUGVsYW5nZ2FuKGUucGFyYW1ldGVyLmlkIHx8ICIiKSk7CiAgICByZXR1cm4gaHRtbC5zZXRUaXRsZSgiQ2F0YXRhbiBNdXRhc2kgSHV0YW5nIikuYWRkTWV0YVRhZygidmlld3BvcnQiLCAid2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEiKS5zZXRYRnJhbWVPcHRpb25zTW9kZShIdG1sU2VydmljZS5YRnJhbWVPcHRpb25zTW9kZS5BTExPV0FMTCk7CiAgfQogIHZhciBzaCA9IHNzLmdldFNoZWV0QnlOYW1lKCJCYWNrdXBfSlNPTiIpOwogIGlmICghc2gpIHJldHVybiBDb250ZW50U2VydmljZS5jcmVhdGVUZXh0T3V0cHV0KEpTT04uc3RyaW5naWZ5KHtvazp0cnVlLCBkYjpbXX0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKICB2YXIgcmF3ID0gc2guZ2V0UmFuZ2UoIkExIikuZ2V0VmFsdWUoKSB8fCAiW10iOwogIHJldHVybiBDb250ZW50U2VydmljZS5jcmVhdGVUZXh0T3V0cHV0KEpTT04uc3RyaW5naWZ5KHtvazp0cnVlLCBkYjpKU09OLnBhcnNlKHJhdyl9KSkuc2V0TWltZVR5cGUoQ29udGVudFNlcnZpY2UuTWltZVR5cGUuSlNPTik7Cn0KCmZ1bmN0aW9uIGRvUG9zdChlKSB7CiAgdmFyIHNzID0gU3ByZWFkc2hlZXRBcHAuZ2V0QWN0aXZlU3ByZWFkc2hlZXQoKTsKICB2YXIgYm9keSA9IEpTT04ucGFyc2UoZS5wb3N0RGF0YS5jb250ZW50cyk7CiAgdmFyIHRrID0gYm9keS50ayB8fCB7IG5tOiAiQ0FUQVRBTiBIVVRBTkciLCBhbDogIiIgfTsKICB2YXIgZGIgPSBib2R5LmRiIHx8IFtdOwogIHZhciBzaCA9IHNzLmdldFNoZWV0QnlOYW1lKCJIdXRhbmciKSB8fCBzcy5pbnNlcnRTaGVldCgiSHV0YW5nIik7CiAgc2guY2xlYXJDb250ZW50cygpOwogIHNoLmFwcGVuZFJvdyhbIldha3R1IiwgIk5hbWEiLCAiV0EiLCAiU2FsZG8iLCAiUml3YXlhdCBUZXJha2hpciIsICJJRCJdKTsKICBpZiAoZGIubGVuZ3RoKSB7CiAgICB2YXIgcm93cyA9IGRiLm1hcChmdW5jdGlvbihwKSB7CiAgICAgIHZhciBsYXN0ID0gKHAucml3YXlhdCAmJiBwLnJpd2F5YXQubGVuZ3RoKSA/IChwLnJpd2F5YXRbMF0udGlwZSArICIgUnAgIiArIHAucml3YXlhdFswXS5ub21pbmFsICsgIiAoIiArIChwLnJpd2F5YXRbMF0uY2F0YXRhbiB8fCAiLSIpICsgIikiKSA6ICJMVU5BUyI7CiAgICAgIHJldHVybiBbbmV3IERhdGUoKS50b0xvY2FsZVN0cmluZygiaWQtSUQiKSwgcC5uYW1hLCBwLndhIHx8ICItIiwgcC5zYWxkbywgbGFzdCwgcC5pZF07CiAgICB9KTsKICAgIHNoLmdldFJhbmdlKDIsIDEsIHJvd3MubGVuZ3RoLCA2KS5zZXRWYWx1ZXMocm93cyk7CiAgfQogIHZhciBzaEIgPSBzcy5nZXRTaGVldEJ5TmFtZSgiQmFja3VwX0pTT04iKSB8fCBzcy5pbnNlcnRTaGVldCgiQmFja3VwX0pTT04iKTsKICBzaEIuZ2V0UmFuZ2UoIkExIikuc2V0VmFsdWUoSlNPTi5zdHJpbmdpZnkoZGIpKTsKICBzaEIuZ2V0UmFuZ2UoIkIxIikuc2V0VmFsdWUoSlNPTi5zdHJpbmdpZnkodGspKTsKICByZXR1cm4gQ29udGVudFNlcnZpY2UuY3JlYXRlVGV4dE91dHB1dChKU09OLnN0cmluZ2lmeSh7b2s6dHJ1ZX0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKfQoKZnVuY3Rpb24gZ2V0SHRtbFBlbGFuZ2dhbih0YXJnZXRJZCkgewogIHZhciBzcyA9IFNwcmVhZHNoZWV0QXBwLmdldEFjdGl2ZVNwcmVhZHNoZWV0KCk7CiAgdmFyIHNoQiA9IHNzLmdldFNoZWV0QnlOYW1lKCJCYWNrdXBfSlNPTiIpOwogIHZhciBkYiA9IHNoQiA/IEpTT04ucGFyc2Uoc2hCLmdldFJhbmdlKCJBMSIpLmdldFZhbHVlKCkgfHwgIltdIikgOiBbXTsKICB2YXIgdGsgPSBzaEIgPyBKU09OLnBhcnNlKHNoQi5nZXRSYW5nZSgiQjEiKS5nZXRWYWx1ZSgpIHx8ICd7Im5tIjoiQ0FUQVRBTiBIVVRBTkciLCJhbCI6IiJ9JykgOiB7IG5tOiAiQ0FUQVRBTiBIVVRBTkciLCBhbDogIiIgfTsKICB2YXIgcCA9IGRiLmZpbHRlcihmdW5jdGlvbih4KSB7IHJldHVybiBTdHJpbmcoeC5pZCkgPT09IFN0cmluZyh0YXJnZXRJZCk7IH0pWzBdOwogIHZhciBmbXQgPSBmdW5jdGlvbihuKSB7IHJldHVybiAiUnAgIiArIFN0cmluZyhNYXRoLmFicyhOdW1iZXIobiB8fCAwKSkpLnJlcGxhY2UoL1xCKD89KFxkezN9KSsoPyFcZCkpL2csICIuIik7IH07CiAgaWYgKCFwKSByZXR1cm4gIjxib2R5IHN0eWxlPSdiYWNrZ3JvdW5kOiMwZjE3MmE7Y29sb3I6I2ZmZjtmb250LWZhbWlseTpzYW5zLXNlcmlmO3RleHQtYWxpZ246Y2VudGVyO3BhZGRpbmc6NDBweCc+PGgzPkRhdGEgdGlkYWsgZGl0ZW11a2FuLjwvaDM+PC9ib2R5PiI7CgogIHZhciBzID0gTnVtYmVyKHAuc2FsZG8gfHwgMCksIGlzRGVwID0gcyA8IDAsIGlzTHVuYXMgPSBzID09PSAwOwogIHZhciBiZyA9IGlzRGVwID8gIiMwMjg0YzciIDogKGlzTHVuYXMgPyAiIzE2YTM0YSIgOiAiI2RjMjYyNiIpOwogIHZhciBsYmwgPSBpc0RlcCA/ICJTQUxETyBERVBPU0lUIiA6IChpc0x1bmFzID8gIlNUQVRVUzogTFVOQVMiIDogIlRPVEFMIFNJU0EgSFVUQU5HIik7CiAgdmFyIGl0ZW1zSHRtbCA9ICIiLCByaXcgPSBwLnJpd2F5YXQgfHwgW107CiAgaWYgKCFyaXcubGVuZ3RoKSB7CiAgICBpdGVtc0h0bWwgPSAiPGRpdiBzdHlsZT0nYmFja2dyb3VuZDojMGYxNzJhO3BhZGRpbmc6MTJweDtib3JkZXItcmFkaXVzOjEwcHg7dGV4dC1hbGlnbjpjZW50ZXI7Y29sb3I6Izk0YTNiODtmb250LXNpemU6MTNweCc+QmVsdW0gYWRhIHJpd2F5YXQgbXV0YXNpIGFrdGlmIChTYWxkbyBScCAwKS48L2Rpdj4iOwogIH0gZWxzZSB7CiAgICByaXcuZm9yRWFjaChmdW5jdGlvbihyKSB7CiAgICAgIHZhciBpc0IgPSByLnRpcGUgPT09ICJCQVlBUiIsIHRnbCA9IFN0cmluZyhyLndha3R1IHx8ICItIikuc3BsaXQoIiwiKVswXTsKICAgICAgaXRlbXNIdG1sICs9ICI8ZGl2IHN0eWxlPSdiYWNrZ3JvdW5kOiMwZjE3MmE7Ym9yZGVyOjFweCBzb2xpZCAjMzM0MTU1O2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjEwcHggMTJweDttYXJnaW4tYm90dG9tOjhweCc+IiArCiAgICAgICAgIjxkaXYgc3R5bGU9J2Rpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2Vlbjtmb250LXdlaWdodDpib2xkO2ZvbnQtc2l6ZToxMy41cHgnPjxzcGFuPiIgKyB0Z2wgKyAiPC9zcGFuPiIgKwogICAgICAgICI8c3BhbiBzdHlsZT0nY29sb3I6IiArIChpc0IgPyAiIzRhZGU4MCIgOiAiI2Y4NzE3MSIpICsgIic+IiArIHIudGlwZSArICIgKCIgKyAoaXNCID8gIi0iIDogIisiKSArIGZtdChyLm5vbWluYWwpICsgIik8L3NwYW4+PC9kaXY+IiArCiAgICAgICAgKHIuY2F0YXRhbiA/ICI8ZGl2IHN0eWxlPSdmb250LXNpemU6MTJweDtjb2xvcjojZTJlOGYwO21hcmdpbi10b3A6NHB4O2ZvbnQtc3R5bGU6aXRhbGljJz5DYXRhdGFuOiAiICsgci5jYXRhdGFuICsgIjwvZGl2PiIgOiAiIikgKwogICAgICAgICI8ZGl2IHN0eWxlPSdmb250LXNpemU6MTJweDtjb2xvcjojOTRhM2I4O21hcmdpbi10b3A6NHB4O3RleHQtYWxpZ246cmlnaHQnPlBvc2lzaTogPGI+IiArIChOdW1iZXIoci5zaXNhKSA8IDAgPyAiRGVwb3NpdCAiIDogIiIpICsgZm10KHIuc2lzYSkgKyAiPC9iPjwvZGl2PjwvZGl2PiI7CiAgICB9KTsKICB9CiAgcmV0dXJuICI8IURPQ1RZUEUgaHRtbD48aHRtbD48Ym9keSBzdHlsZT0nbWFyZ2luOjA7YmFja2dyb3VuZDojMGYxNzJhO2NvbG9yOiNmOGZhZmM7Zm9udC1mYW1pbHk6c3lzdGVtLXVpLHNhbnMtc2VyaWY7cGFkZGluZzoxNHB4Jz4iICsKICAgICI8ZGl2IHN0eWxlPSdtYXgtd2lkdGg6NDgwcHg7bWFyZ2luOmF1dG87YmFja2dyb3VuZDojMWUyOTNiO2JvcmRlci1yYWRpdXM6MTRweDtvdmVyZmxvdzpoaWRkZW47Ym9yZGVyOjFweCBzb2xpZCAjMzM0MTU1Jz4iICsKICAgICI8ZGl2IHN0eWxlPSdiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCgxMzVkZWcsIzFlMjkzYiwjMDI4NGM3KTtwYWRkaW5nOjE2cHg7dGV4dC1hbGlnbjpjZW50ZXI7Ym9yZGVyLWJvdHRvbToycHggc29saWQgI2ZhY2MxNSc+IiArCiAgICAiPGgyIHN0eWxlPSdtYXJnaW46MDtmb250LXNpemU6MTlweDtjb2xvcjojZmFjYzE1Jz4iICsgdGsubm0gKyAiPC9oMj48cCBzdHlsZT0nbWFyZ2luOjRweCAwIDA7Zm9udC1zaXplOjEycHg7Y29sb3I6I2UwZjJmZSc+IiArICh0ay5hbCB8fCAiIikgKyAiPC9wPjwvZGl2PiIgKwogICAgIjxkaXYgc3R5bGU9J3BhZGRpbmc6MTRweCc+PGRpdiBzdHlsZT0ndGV4dC1hbGlnbjpjZW50ZXI7bWFyZ2luLWJvdHRvbToxMHB4Jz48ZGl2IHN0eWxlPSdmb250LXNpemU6MTEuNXB4O2NvbG9yOiM5NGEzYjgnPlBlbGFuZ2dhbjwvZGl2PjxkaXYgc3R5bGU9J2ZvbnQtc2l6ZToxOHB4O2ZvbnQtd2VpZ2h0OmJvbGQnPiIgKyBwLm5hbWEgKyAiPC9kaXY+PC9kaXY+IiArCiAgICAiPGRpdiBzdHlsZT0ncGFkZGluZzoxNHB4O2JvcmRlci1yYWRpdXM6MTBweDt0ZXh0LWFsaWduOmNlbnRlcjttYXJnaW4tYm90dG9tOjE0cHg7Ym9yZGVyOjJweCBzb2xpZCAiICsgYmcgKyAiO2JhY2tncm91bmQ6cmdiYSgyNTUsMjU1LDI1NSwwLjA1KSc+IiArCiAgICAiPGRpdiBzdHlsZT0nZm9udC1zaXplOjExcHgnPiIgKyBsYmwgKyAiPC9kaXY+PGRpdiBzdHlsZT0nZm9udC1zaXplOjI2cHg7Zm9udC13ZWlnaHQ6OTAwO21hcmdpbi10b3A6MnB4Jz4iICsgZm10KHMpICsgIjwvZGl2PjwvZGl2PiIgKwogICAgIjxkaXYgc3R5bGU9J2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OmJvbGQ7Y29sb3I6Izk0YTNiODttYXJnaW4tYm90dG9tOjhweCc+8J+TnCBSSVdBWUFUIE1VVEFTSSAoIiArIHJpdy5sZW5ndGggKyAiKTwvZGl2PiIgKyBpdGVtc0h0bWwgKwogICAgIjxkaXYgc3R5bGU9J3RleHQtYWxpZ246Y2VudGVyO21hcmdpbi10b3A6MTZweDtwYWRkaW5nLXRvcDoxMnB4O2JvcmRlci10b3A6MXB4IGRhc2hlZCAjMzM0MTU1O2ZvbnQtc2l6ZToxMi41cHg7Y29sb3I6I2NiZDVlMSc+8J+ZjyA8Yj5UZXJpbWEga2FzaWggdW50dWsga2VwZXJjYXlhYW4geWFuZyBkaWJlcmlrYW4ga2VwYWRhIGthbWkuPC9iPjwvZGl2PjwvZGl2PjwvZGl2PjwvYm9keT48L2h0bWw+IjsKfQo=");
+window.sTk = function() {
+  document.getElementById("inp-tk-nm").value = tk.nm || "";
+  document.getElementById("inp-tk-al").value = tk.al || "";
+  document.getElementById("inp-tk-gas").value = tk.gas || "";
+  document.getElementById("st-gas-warung").textContent = "";
+  document.getElementById("modal-toko-cloud").style.display = "flex";
+};
+window.simpanPengaturanToko = function() {
+  const nm = document.getElementById("inp-tk-nm").value.trim() || "BUKU HUTANG";
+  const al = document.getElementById("inp-tk-al").value.trim();
+  const gas = document.getElementById("inp-tk-gas").value.trim();
+  tk = { nm, al, gas };
+  localStorage.setItem("tk", JSON.stringify(tk));
+  if (typeof uTk === "function") uTk();
+  document.getElementById("modal-toko-cloud").style.display = "none";
+  if (gas) syncSheetWarung("push", true);
+};
+window.salinKodeGASWarung = function() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(KODE_GAS_WARUNG).then(() => alert("✅ Kode Apps Script tersalin! Silakan tempel (Paste) di Google Apps Script Anda."));
+  } else {
+    prompt("Salin kode di bawah ini:", KODE_GAS_WARUNG);
+  }
+};
+window.syncSheetWarung = async function(mode, silent) {
+  const url = (document.getElementById("inp-tk-gas")?.value || tk.gas || "").trim();
+  const st = document.getElementById("st-gas-warung");
+  if (!url) { if (!silent) alert("⚠️ Isi URL Web App Google Sheets terlebih dahulu!"); return; }
+  if (st) st.textContent = mode === "push" ? "⏳ Mengirim data ke Google Sheets..." : "⏳ Menarik data dari Google Sheets...";
+  try {
+    if (mode === "push") {
+      const db = JSON.parse(localStorage.getItem("db") || "[]");
+      await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ tk, db }), redirect: "follow" });
+      if (st) st.textContent = "✅ Berhasil tersimpan ke Google Sheets!";
+      if (!silent) alert("✅ Data berhasil dikirim ke Google Sheets!");
+    } else {
+      const r = await (await fetch(url)).json();
+      if (r && r.ok && Array.isArray(r.db)) {
+        localStorage.setItem("db", JSON.stringify(r.db));
+        if (typeof loadHutang === "function") loadHutang();
+        if (st) st.textContent = "✅ Berhasil menarik " + r.db.length + " data dari Sheet!";
+        alert("✅ Berhasil memulihkan " + r.db.length + " data pelanggan dari Google Sheets!");
+      }
+    }
+  } catch (e) {
+    if (st) st.textContent = "❌ Gagal: " + e.message;
+    if (!silent) alert("❌ Gagal terhubung ke Google Sheets: " + e.message);
+  }
+};
+function salinLinkPelangganWarung() {
+  if (!tk || !tk.gas) {
+    alert("⚠️ Sambungkan URL Web App Google Sheets Anda dulu di menu ⚙️ Toko (bagian atas) agar fitur link pelanggan aktif!");
+    if (typeof sTk === "function") sTk();
+    return;
+  }
+  const p = dataHutang.find(x => x.id === aktifHutangId);
+  if (!p) return;
+  const sep = tk.gas.includes("?") ? "&" : "?";
+  const link = tk.gas + sep + "page=hutang&id=" + encodeURIComponent(p.id);
+  const pesan = "Halo *" + p.nama + "*, berikut link untuk melihat catatan mutasi hutang/deposit Anda di *" + (tk.nm || "Toko Kami") + "* secara langsung kapan saja:\n\n" + link;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(pesan).then(() => alert("✅ Link & pesan untuk " + p.nama + " tersalin! Tinggal tempel (Paste) di WA pelanggan."));
+  } else {
+    prompt("Salin link pelanggan:", link);
+  }
+}
+const _origSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(k, v) {
+  _origSetItem(k, v);
+  if (k === "db" && tk && tk.gas) {
+    clearTimeout(window._tmSyncWarung);
+    window._tmSyncWarung = setTimeout(() => syncSheetWarung("push", true), 800);
+  }
+};
+if (typeof uTk === "function") uTk();
+if (typeof loadHutang === "function") loadHutang();
+</script>
+
+
+<div class="card" style="text-align:center;margin-top:12px;border-color:#334155;background:#0f172a">
+  <div style="font-size:11.5px;color:#94a3b8">Dikembangkan oleh <b style="color:#38bdf8">DR_JONG CELL</b></div>
+  <div style="font-size:11px;color:#64748b;margin:2px 0 8px">Butuh bantuan setup Google Sheets / Custom? Hubungi Admin</div>
+  <div class="grid">
+    <button type="button" class="b3 bs" onclick="document.getElementById('modal-kopi').style.display='flex'">☕ Traktir Kopi</button>
+    <button type="button" class="b1 bs" onclick="bukaModalPro()">👑 Lisensi Pro</button>
+  </div>
+</div>
+
+<div id="modal-pro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#1e293b;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:380px;border:1.5px solid #facc15;max-height:92vh;overflow-y:auto">
+    <div style="text-align:center;margin-bottom:10px">
+      <div style="font-size:24px">👑</div>
+      <div style="font-size:16px;font-weight:900;color:#facc15">UPGRADE KE VERSI PRO</div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:2px">Sekali Bayar <b>Rp 35.000</b> • Aktif Selamanya</div>
+    </div>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12px;line-height:1.6;margin-bottom:10px">
+      ✅ <b>Pelanggan Tanpa Batas</b> (Gratis maks. 10 pelanggan)<br>
+      ✅ <b>Sync Google Sheets Otomatis</b> (Anti hilang saat ganti HP)<br>
+      ✅ <b>Link Cek Mandiri Pelanggan</b> (Kirim link ke WA pelanggan)<br>
+      ✅ <b>Lencana 👑 PRO</b> di Aplikasi Warung Anda
+    </div>
+    <div style="background:rgba(2,132,199,0.15);border:1px solid #0284c7;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px">
+      <div style="font-size:11px;color:#bae6fd">Transfer Rp 35.000 ke Rekening BRI:</div>
+      <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:0.5px;margin:3px 0">306801034726536</div>
+      <div style="font-size:12px;color:#facc15;font-weight:bold">a/n Tri Sutrisno</div>
+      <button type="button" class="b1 bs" style="margin-top:6px;width:auto;padding:5px 12px" onclick="salinRekBRI()">📋 Salin No. Rekening BRI</button>
+    </div>
+    <div style="background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:8px;text-align:center;margin-bottom:8px">
+      <div style="font-size:11px;color:#94a3b8">ID Perangkat Anda:</div>
+      <div id="pro-dev-id" style="font-size:16px;font-weight:bold;color:#38bdf8;letter-spacing:1px">-</div>
+    </div>
+    <button type="button" class="b2 bf" style="margin-bottom:10px" onclick="konfirmasiProWA()">📲 Kirim Bukti & Minta Kode via WA</button>
+    <div style="border-top:1px solid #334155;padding-top:10px">
+      <div style="font-size:11.5px;color:#94a3b8;margin-bottom:4px">Sudah punya Kode Aktivasi? Masukkan di sini:</div>
+      <div style="display:flex;gap:6px">
+        <input id="inp-kode-pro" placeholder="Contoh: PRO-XXXX" style="margin-bottom:0;text-transform:uppercase;font-weight:bold">
+        <button type="button" class="b3" style="width:auto;padding:0 14px" onclick="aktivasiPro()">🔓 Aktifkan</button>
+      </div>
+    </div>
+    <button type="button" class="br bf" style="margin-top:10px;padding:9px" onclick="document.getElementById('modal-pro').style.display='none'">✖️ Nanti Saja</button>
+  </div>
+</div>
+
+<div id="modal-kopi" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#1e293b;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:360px;border:1px solid #38bdf8;text-align:center">
+    <div style="font-size:28px">☕</div>
+    <div style="font-size:16px;font-weight:bold;color:#facc15;margin-top:4px">TRAKTIR KOPI PENGEMBANG</div>
+    <p style="font-size:12px;color:#cbd5e1;line-height:1.5">Aplikasi ini dibuat gratis untuk membantu pencatatan warung & UMKM. Dukungan Anda sangat berarti untuk pengembangan fitur selanjutnya!</p>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px">
+      <div style="font-size:11px;color:#94a3b8">Bank BRI</div>
+      <div style="font-size:16px;font-weight:900;color:#4ade80;margin:2px 0">306801034726536</div>
+      <div style="font-size:12px;color:#fff">a/n Tri Sutrisno</div>
+      <button type="button" class="b1 bs" style="margin-top:6px;width:auto;padding:5px 12px" onclick="salinRekBRI()">📋 Salin No. BRI</button>
+    </div>
+    <div class="grid">
+      <button type="button" class="br" onclick="document.getElementById('modal-kopi').style.display='none'">✖️ Tutup</button>
+      <button type="button" class="b2" onclick="window.open('https://wa.me/6285643485704?text=' + encodeURIComponent('Halo Admin DR_JONG CELL, saya mau tanya/bantuan setup aplikasi Buku Hutang.'), '_blank')">💬 Chat Admin</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-admin-keygen" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999999;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#0f172a;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:400px;border:2px solid #4ade80;max-height:90vh;overflow-y:auto">
+    <div style="font-size:15px;font-weight:bold;color:#4ade80;margin-bottom:8px;text-align:center">🔐 ADMIN LISENSI PRO</div>
+    <input id="adm-nama-in" placeholder="Nama Warung / Pembeli (opsional)">
+    <input id="adm-dev-in" placeholder="ID Perangkat (misal: WRG-1234)" style="text-transform:uppercase;font-weight:bold">
+    <button type="button" class="b2 bf" onclick="buatKodeAdmin()">⚡ Generate & Catat Pembeli</button>
+    <div id="adm-hasil-kode" style="margin-top:10px;font-size:17px;font-weight:900;color:#facc15;text-align:center"></div>
+
+    <div style="border-top:1px dashed #334155;margin-top:12px;padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:12px;font-weight:bold;color:#38bdf8">📜 DAFTAR PEMBELI PRO (<span id="adm-jml-pro">0</span>)</span>
+        <button type="button" class="b1 bs" style="width:auto;padding:4px 8px;font-size:11px" onclick="eksporLogPro()">💾 Backup Log</button>
+      </div>
+      <div id="adm-list-pro" style="max-height:200px;overflow-y:auto;font-size:12px"></div>
+    </div>
+
+    <button type="button" class="br bf" style="margin-top:10px" onclick="document.getElementById('modal-admin-keygen').style.display='none'">✖️ Tutup</button>
+  </div>
+</div>
+
+
+
+
+
+
+<script>window.__URL_GAS_PRO__ = "https://script.google.com/macros/s/AKfycbwN05EIkcz5Bz3N3_Cgg9YstS0DnJHmCbwLbk6B2HCl5KV7JoGUtF0arOh3fy0Ry91zBA/exec";
+const URL_SERVER_PRO = window.__URL_GAS_PRO__ || "";
+let _pinAdminAktif = "";
+
+function getDevId() {
+  let id = localStorage.getItem("wrg_dev_id");
+  if (!id) { id = "WRG-" + Math.floor(1000 + Math.random() * 9000); localStorage.setItem("wrg_dev_id", id); }
+  return id;
+}
+function isProAktif() { return localStorage.getItem("wrg_pro_verified") === getDevId(); }
+function refreshBadgePro() {
+  const b = document.getElementById("btn-badge-pro");
+  if (b && isProAktif()) { b.textContent = "👑 PRO AKTIF"; b.style.background = "#16a34a"; b.style.color = "#fff"; }
+}
+function bukaModalPro() {
+  document.getElementById("pro-dev-id").textContent = getDevId();
+  document.getElementById("modal-pro").style.display = "flex";
+}
+function salinRekBRI() {
+  navigator.clipboard.writeText("306801034726536").then(() => alert("✅ No. Rekening BRI 306801034726536 (a/n Tri Sutrisno) tersalin!"));
+}
+function konfirmasiProWA() {
+  const namaTk = (typeof tk !== "undefined" && tk.nm) ? tk.nm : "Warung Saya";
+  const pesan = "Halo Admin *DR_JONG CELL*, saya ingin aktivasi *Buku Hutang Versi PRO (Rp 35.000)*.\n\nNama Toko: *" + namaTk + "*\nID Perangkat: *" + getDevId() + "*\n\nBerikut saya lampirkan bukti transfer BRI a/n Tri Sutrisno:";
+  window.open("https://" + "wa.me/6285643485704?text=" + encodeURIComponent(pesan), "_blank");
+}
+async function aktivasiPro() {
+  const inp = document.getElementById("inp-kode-pro").value.trim().toUpperCase();
+  if (!inp) return alert("Masukkan kode aktivasi terlebih dahulu!");
+  try {
+    const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_cek", devId: getDevId(), kode: inp }), redirect: "follow" })).json();
+    if (r && r.valid) {
+      localStorage.setItem("wrg_pro_verified", getDevId());
+      refreshBadgePro();
+      document.getElementById("modal-pro").style.display = "none";
+      alert("🎉 Selamat! Lisensi Versi PRO terverifikasi & aktif permanen!");
+    } else alert("❌ Kode tidak valid atau belum terdaftar untuk ID " + getDevId());
+  } catch (e) { alert("❌ Gagal verifikasi: " + e.message); }
+}
+function renderDaftarPro(list) {
+  document.getElementById("adm-jml-pro").textContent = list.length;
+  const elBox = document.getElementById("adm-list-pro");
+  if (!list.length) { elBox.innerHTML = "<div style='color:#64748b;text-align:center;padding:10px'>Belum ada lisensi di Sheet.</div>"; return; }
+  elBox.innerHTML = list.map(x => `<div style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><div><b>${x.nama}</b> <span style="color:#38bdf8">(${x.devId})</span><br><span style="color:#facc15">${x.kode}</span> • <small style="color:#94a3b8">${x.waktu}</small></div><div style="display:flex;gap:4px"><button type="button" class="b1 bs" onclick="navigator.clipboard.writeText('${x.kode}').then(()=>alert('Tersalin!'))">📋</button><button type="button" class="br bs" onclick="hapusLogPro('${x.devId}')">🗑️</button></div></div>`).join("");
+}
+async function muatDaftarProServer() {
+  const elBox = document.getElementById("adm-list-pro");
+  elBox.innerHTML = "<div style='color:#38bdf8;text-align:center;padding:10px'>⏳ Memuat dari Sheet...</div>";
+  const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_list", pin: _pinAdminAktif }), redirect: "follow" })).json();
+  if (r && r.ok) renderDaftarPro(r.list || []); else elBox.innerHTML = "<div style='color:#f87171;text-align:center'>❌ " + (r.pesan || "PIN salah") + "</div>";
+}
+async function buatKodeAdmin() {
+  const d = document.getElementById("adm-dev-in").value.trim().toUpperCase(), nm = document.getElementById("adm-nama-in").value.trim() || "Warung";
+  if (!d) return alert("Isi ID Perangkat!");
+  const box = document.getElementById("adm-hasil-kode");
+  box.innerHTML = "<small style='color:#38bdf8'>⏳ Menyimpan ke Sheet...</small>";
+  const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_generate", pin: _pinAdminAktif, devId: d, nama: nm }), redirect: "follow" })).json();
+  if (r && r.ok) { box.innerHTML = "Kode: <u>" + r.kode + "</u> <button type='button' class='b1 bs' onclick='navigator.clipboard.writeText(\"" + r.kode + "\")'>📋</button>"; renderDaftarPro(r.list || []); }
+  else box.innerHTML = "<small style='color:#f87171'>❌ " + (r.pesan || "Gagal") + "</small>";
+}
+async function hapusLogPro(devId) {
+  if (!confirm("Hapus lisensi " + devId + "?")) return;
+  const r = await (await fetch(URL_SERVER_PRO, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "pro_hapus", pin: _pinAdminAktif, devId }), redirect: "follow" })).json();
+  if (r && r.ok) renderDaftarPro(r.list || []);
+}
+const _origTambahOrang = window.tambahOrangHutang;
+if (typeof _origTambahOrang === "function") {
+  window.tambahOrangHutang = async function() {
+    if (!isProAktif() && JSON.parse(localStorage.getItem("db") || "[]").length >= 10) { alert("⚠️ Gratis maks 10 pelanggan. Upgrade PRO dulu!"); bukaModalPro(); return; }
+    return _origTambahOrang.apply(this, arguments);
+  };
+}
+const _origSyncWarung = window.syncSheetWarung;
+window.syncSheetWarung = async function(mode, silent) {
+  if (!isProAktif()) { if (!silent) { alert("👑 Sync Sheet khusus Versi PRO!"); bukaModalPro(); } return; }
+  return _origSyncWarung.apply(this, arguments);
+};
+const _origSalinLinkWarung = window.salinLinkPelangganWarung;
+window.salinLinkPelangganWarung = function() {
+  if (!isProAktif()) { alert("👑 Link Pelanggan khusus Versi PRO!"); bukaModalPro(); return; }
+  return _origSalinLinkWarung.apply(this, arguments);
+};
+let _tapAdmin = 0, _tmTapAdmin = null;
+const _elJudul = document.getElementById("tnm");
+if (_elJudul) {
+  _elJudul.style.userSelect = "none"; _elJudul.style.touchAction = "manipulation";
+  _elJudul.addEventListener("pointerdown", e => {
+    if (e && e.cancelable) e.preventDefault();
+    _tapAdmin++; clearTimeout(_tmTapAdmin); _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 2000);
+    if (_tapAdmin >= 4) { _tapAdmin = 0; const p = prompt("🔐 PIN Admin:"); if (p) { _pinAdminAktif = p.trim(); document.getElementById("modal-admin-keygen").style.display = "flex"; muatDaftarProServer(); } }
+  });
+}
+refreshBadgePro();
+
+</script>
+</body></html>
