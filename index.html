@@ -1036,87 +1036,23 @@ function aktivasiPro() {
     refreshBadgePro();
 
 let _tapAdmin = 0, _tmTapAdmin = null;
+function _hitungTapAdmin(e) {
+  if (e && e.cancelable) e.preventDefault();
+  _tapAdmin++;
+  clearTimeout(_tmTapAdmin);
+  _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 2000);
+  if (_tapAdmin >= 5) {
+    _tapAdmin = 0;
+    document.getElementById("modal-admin-keygen").style.display = "flex";
+  }
+}
 const _elJudul = document.getElementById("tnm");
 if (_elJudul) {
-  _elJudul.style.cursor = "pointer";
-  _elJudul.addEventListener("click", function() {
-    _tapAdmin++;
-    clearTimeout(_tmTapAdmin);
-    _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 1500);
-    if (_tapAdmin >= 5) {
-      _tapAdmin = 0;
-      document.getElementById("modal-admin-keygen").style.display = "flex";
-    }
-  });
+  _elJudul.style.userSelect = "none";
+  _elJudul.style.touchAction = "manipulation";
+  _elJudul.addEventListener("pointerdown", _hitungTapAdmin);
 }
-
-    document.getElementById("modal-pro").style.display = "none";
-    alert("🎉 Selamat! Buku Hutang Versi PRO berhasil diaktifkan permanen!");
-  } else {
-    alert("❌ Kode aktivasi tidak valid untuk ID Perangkat " + getDevId());
-  }
-}
-function buatKodeAdmin() {
-  const d = document.getElementById("adm-dev-in").value.trim().toUpperCase();
-  if (!d) return;
-  const k = hitungKodePro(d);
-  document.getElementById("adm-hasil-kode").innerHTML = "Kode: <u>" + k + "</u><br><button type='button' class='b1 bs' style='margin-top:6px' onclick='navigator.clipboard.writeText("" + k + "").then(()=>alert("Kode tersalin!"))'>📋 Salin Kode</button>";
-}
-
-// Kunci fitur Pro: Maksimal 10 pelanggan di versi Gratis, Sync Sheet & Link Pelanggan khusus Pro
-const _origTambahOrang = window.tambahOrangHutang;
-if (typeof _origTambahOrang === "function") {
-  window.tambahOrangHutang = async function() {
-    const dbNow = JSON.parse(localStorage.getItem("db") || "[]");
-    if (!isProAktif() && dbNow.length >= 10) {
-      alert("⚠️ Versi Gratis dibatasi maksimal 10 pelanggan. Silakan upgrade ke Versi PRO (Rp 35.000 sekali bayar) untuk pelanggan tanpa batas!");
-      bukaModalPro();
-      return;
-    }
-    return _origTambahOrang.apply(this, arguments);
-  };
-}
-
-const _origSyncWarung = window.syncSheetWarung;
-window.syncSheetWarung = async function(mode, silent) {
-  if (!isProAktif()) {
-    if (!silent) {
-      alert("👑 Fitur Sync Google Sheets otomatis khusus Versi PRO (Rp 35.000 sekali bayar).");
-      bukaModalPro();
-    }
-    return;
-  }
-  return _origSyncWarung.apply(this, arguments);
-};
-
-const _origSalinLinkWarung = window.salinLinkPelangganWarung;
-window.salinLinkPelangganWarung = function() {
-  if (!isProAktif()) {
-    alert("👑 Fitur Link Cek Mandiri Pelanggan khusus Versi PRO (Rp 35.000 sekali bayar).");
-    bukaModalPro();
-    return;
-  }
-  return _origSalinLinkWarung.apply(this, arguments);
-};
-
-refreshBadgePro();
-
-let _tapAdmin = 0, _tmTapAdmin = null;
-const _elJudul = document.getElementById("tnm");
-if (_elJudul) {
-  _elJudul.style.cursor = "pointer";
-  _elJudul.addEventListener("click", function() {
-    _tapAdmin++;
-    clearTimeout(_tmTapAdmin);
-    _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 1500);
-    if (_tapAdmin >= 5) {
-      _tapAdmin = 0;
-      document.getElementById("modal-admin-keygen").style.display = "flex";
-    }
-  });
-}
-
-if (window.location.search.includes("admin=drjong")) {
+if (window.location.search.includes("admin") || window.location.hash.includes("admin")) {
   document.getElementById("modal-admin-keygen").style.display = "flex";
 }
 </script>
