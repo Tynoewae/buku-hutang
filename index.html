@@ -980,6 +980,8 @@ if (typeof loadHutang === "function") loadHutang();
 </div>
 
 
+
+
 <script>
 const GARAM_PRO = "DRJONG_2026_PRO_KEY";
 function getDevId() {
@@ -1034,6 +1036,53 @@ function aktivasiPro() {
   if (inp === hitungKodePro(getDevId())) {
     localStorage.setItem("wrg_pro_key", inp);
     refreshBadgePro();
+    document.getElementById("modal-pro").style.display = "none";
+    alert("🎉 Selamat! Buku Hutang Versi PRO berhasil diaktifkan permanen!");
+  } else {
+    alert("❌ Kode aktivasi tidak valid untuk ID Perangkat " + getDevId());
+  }
+}
+function buatKodeAdmin() {
+  const d = document.getElementById("adm-dev-in").value.trim().toUpperCase();
+  if (!d) return;
+  const k = hitungKodePro(d);
+  document.getElementById("adm-hasil-kode").innerHTML = "Kode: <u>" + k + "</u><br><button type='button' class='b1 bs' style='margin-top:6px' onclick='navigator.clipboard.writeText(\"" + k + "\").then(()=>alert(\"Kode tersalin!\"))'>📋 Salin Kode</button>";
+}
+
+const _origTambahOrang = window.tambahOrangHutang;
+if (typeof _origTambahOrang === "function") {
+  window.tambahOrangHutang = async function() {
+    const dbNow = JSON.parse(localStorage.getItem("db") || "[]");
+    if (!isProAktif() && dbNow.length >= 10) {
+      alert("⚠️ Versi Gratis dibatasi maksimal 10 pelanggan. Silakan upgrade ke Versi PRO (Rp 35.000 sekali bayar) untuk pelanggan tanpa batas!");
+      bukaModalPro();
+      return;
+    }
+    return _origTambahOrang.apply(this, arguments);
+  };
+}
+
+const _origSyncWarung = window.syncSheetWarung;
+window.syncSheetWarung = async function(mode, silent) {
+  if (!isProAktif()) {
+    if (!silent) {
+      alert("👑 Fitur Sync Google Sheets otomatis khusus Versi PRO (Rp 35.000 sekali bayar).");
+      bukaModalPro();
+    }
+    return;
+  }
+  return _origSyncWarung.apply(this, arguments);
+};
+
+const _origSalinLinkWarung = window.salinLinkPelangganWarung;
+window.salinLinkPelangganWarung = function() {
+  if (!isProAktif()) {
+    alert("👑 Fitur Link Cek Mandiri Pelanggan khusus Versi PRO (Rp 35.000 sekali bayar).");
+    bukaModalPro();
+    return;
+  }
+  return _origSalinLinkWarung.apply(this, arguments);
+};
 
 let _tapAdmin = 0, _tmTapAdmin = null;
 function _hitungTapAdmin(e) {
@@ -1052,9 +1101,10 @@ if (_elJudul) {
   _elJudul.style.touchAction = "manipulation";
   _elJudul.addEventListener("pointerdown", _hitungTapAdmin);
 }
+
+refreshBadgePro();
 if (window.location.search.includes("admin") || window.location.hash.includes("admin")) {
   document.getElementById("modal-admin-keygen").style.display = "flex";
 }
 </script>
-
 </body></html>
