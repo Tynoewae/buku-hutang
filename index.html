@@ -1096,6 +1096,29 @@ if (_elJudul) {
     if (_tapAdmin >= 4) { _tapAdmin = 0; const p = prompt("🔐 PIN Admin:"); if (p) { _pinAdminAktif = p.trim(); document.getElementById("modal-admin-keygen").style.display = "flex"; muatDaftarProServer(); } }
   });
 }
+
+function laporPenggunaKeAdmin() {
+  if (!URL_SERVER_PRO || isProAktif()) return;
+  const infoToko = JSON.parse(localStorage.getItem("tk") || "{}");
+  const nm = (infoToko.nm && infoToko.nm !== "BUKU HUTANG") ? infoToko.nm : "-";
+  const al = infoToko.al || "-";
+  const jmlPelanggan = JSON.parse(localStorage.getItem("db") || "[]").length;
+  const sidik = nm + "|" + al + "|" + jmlPelanggan;
+  if (localStorage.getItem("wrg_last_ping") === sidik) return;
+  fetch(URL_SERVER_PRO, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "pro_ping", devId: getDevId(), nama: nm, kontak: al, jmlPelanggan: jmlPelanggan }),
+    redirect: "follow"
+  }).then(() => localStorage.setItem("wrg_last_ping", sidik)).catch(() => {});
+}
+const _origSimpanToko = window.simpanPengaturanToko;
+window.simpanPengaturanToko = function() {
+  if (typeof _origSimpanToko === "function") _origSimpanToko.apply(this, arguments);
+  laporPenggunaKeAdmin();
+};
+setTimeout(laporPenggunaKeAdmin, 2500);
+	
 refreshBadgePro();
 
 </script>
