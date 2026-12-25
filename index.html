@@ -970,11 +970,21 @@ if (typeof loadHutang === "function") loadHutang();
 </div>
 
 <div id="modal-admin-keygen" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999999;align-items:center;justify-content:center;padding:14px">
-  <div style="background:#0f172a;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:360px;border:2px solid #4ade80;text-align:center">
-    <div style="font-size:15px;font-weight:bold;color:#4ade80;margin-bottom:8px">🔐 GENERATOR KODE PRO (KHUSUS ADMIN)</div>
-    <input id="adm-dev-in" placeholder="Masukkan ID Perangkat (misal: WRG-1234)" style="text-transform:uppercase;text-align:center;font-weight:bold">
-    <button type="button" class="b2 bf" onclick="buatKodeAdmin()">⚡ Generate Kode Aktivasi</button>
-    <div id="adm-hasil-kode" style="margin-top:10px;font-size:18px;font-weight:900;color:#facc15"></div>
+  <div style="background:#0f172a;color:#fff;border-radius:14px;padding:16px;width:100%;max-width:400px;border:2px solid #4ade80;max-height:90vh;overflow-y:auto">
+    <div style="font-size:15px;font-weight:bold;color:#4ade80;margin-bottom:8px;text-align:center">🔐 ADMIN LISENSI PRO</div>
+    <input id="adm-nama-in" placeholder="Nama Warung / Pembeli (opsional)">
+    <input id="adm-dev-in" placeholder="ID Perangkat (misal: WRG-1234)" style="text-transform:uppercase;font-weight:bold">
+    <button type="button" class="b2 bf" onclick="buatKodeAdmin()">⚡ Generate & Catat Pembeli</button>
+    <div id="adm-hasil-kode" style="margin-top:10px;font-size:17px;font-weight:900;color:#facc15;text-align:center"></div>
+
+    <div style="border-top:1px dashed #334155;margin-top:12px;padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:12px;font-weight:bold;color:#38bdf8">📜 DAFTAR PEMBELI PRO (<span id="adm-jml-pro">0</span>)</span>
+        <button type="button" class="b1 bs" style="width:auto;padding:4px 8px;font-size:11px" onclick="eksporLogPro()">💾 Backup Log</button>
+      </div>
+      <div id="adm-list-pro" style="max-height:200px;overflow-y:auto;font-size:12px"></div>
+    </div>
+
     <button type="button" class="br bf" style="margin-top:10px" onclick="document.getElementById('modal-admin-keygen').style.display='none'">✖️ Tutup</button>
   </div>
 </div>
@@ -1042,11 +1052,61 @@ function aktivasiPro() {
     alert("❌ Kode aktivasi tidak valid untuk ID Perangkat " + getDevId());
   }
 }
+function getLogPro() {
+  return JSON.parse(localStorage.getItem("adm_log_pro") || "[]");
+}
+function renderDaftarPro() {
+  const list = getLogPro();
+  const elJml = document.getElementById("adm-jml-pro");
+  const elBox = document.getElementById("adm-list-pro");
+  if (elJml) elJml.textContent = list.length;
+  if (!elBox) return;
+  if (!list.length) {
+    elBox.innerHTML = "<div style='color:#64748b;text-align:center;padding:10px'>Belum ada lisensi Pro yang diterbitkan.</div>";
+    return;
+  }
+  elBox.innerHTML = list.map((x, idx) => `
+    <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <div>
+        <div style="font-weight:bold;color:#fff">${x.nama || "Tanpa Nama"} <span style="color:#38bdf8">(${x.devId})</span></div>
+        <div style="color:#facc15;font-weight:bold">${x.kode} • <span style="color:#94a3b8;font-weight:normal;font-size:11px">${x.waktu}</span></div>
+      </div>
+      <div style="display:flex;gap:4px">
+        <button type="button" class="b1 bs" style="padding:5px 8px" onclick="navigator.clipboard.writeText('${x.kode}').then(()=>alert('Kode ${x.kode} tersalin!'))">📋</button>
+        <button type="button" class="br bs" style="padding:5px 8px" onclick="hapusLogPro(${idx})">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+function hapusLogPro(idx) {
+  if (!confirm("Hapus catatan pembeli Pro ini?")) return;
+  const list = getLogPro();
+  list.splice(idx, 1);
+  localStorage.setItem("adm_log_pro", JSON.stringify(list));
+  renderDaftarPro();
+}
+function eksporLogPro() {
+  const list = getLogPro();
+  if (!list.length) return alert("Data masih kosong!");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 2)], { type: "application/json" }));
+  a.download = "Daftar_Pembeli_Pro_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+}
 function buatKodeAdmin() {
   const d = document.getElementById("adm-dev-in").value.trim().toUpperCase();
-  if (!d) return;
+  const nm = document.getElementById("adm-nama-in").value.trim() || "Warung";
+  if (!d) return alert("Masukkan ID Perangkat terlebih dahulu!");
   const k = hitungKodePro(d);
   document.getElementById("adm-hasil-kode").innerHTML = "Kode: <u>" + k + "</u><br><button type='button' class='b1 bs' style='margin-top:6px' onclick='navigator.clipboard.writeText(\"" + k + "\").then(()=>alert(\"Kode tersalin!\"))'>📋 Salin Kode</button>";
+
+  const list = getLogPro();
+  const idxAda = list.findIndex(x => x.devId === d);
+  const itemBaru = { waktu: new Date().toLocaleDateString("id-ID"), nama: nm, devId: d, kode: k };
+  if (idxAda !== -1) list[idxAda] = itemBaru;
+  else list.unshift(itemBaru);
+  localStorage.setItem("adm_log_pro", JSON.stringify(list));
+  renderDaftarPro();
 }
 
 const _origTambahOrang = window.tambahOrangHutang;
@@ -1094,7 +1154,7 @@ function _hitungTapAdmin(e) {
     _tapAdmin = 0;
     const pin = prompt("🔐 Masukkan PIN Admin:");
     if (pin === "5454") {
-      document.getElementById("modal-admin-keygen").style.display = "flex";
+      renderDaftarPro(); document.getElementById("modal-admin-keygen").style.display = "flex";
     } else if (pin !== null) {
       alert("❌ PIN salah!");
     }
@@ -1109,7 +1169,7 @@ if (_elJudul) {
 
 refreshBadgePro();
 if (window.location.search.includes("admin") || window.location.hash.includes("admin")) {
-  document.getElementById("modal-admin-keygen").style.display = "flex";
+  renderDaftarPro(); document.getElementById("modal-admin-keygen").style.display = "flex";
 }
 </script>
 </body></html>
