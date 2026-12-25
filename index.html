@@ -964,7 +964,7 @@ if (typeof loadHutang === "function") loadHutang();
     </div>
     <div class="grid">
       <button type="button" class="br" onclick="document.getElementById('modal-kopi').style.display='none'">✖️ Tutup</button>
-      <button type="button" class="b2" onclick="window.open('https://wa.me('Halo Admin DR_JONG CELL, saya mau tanya/bantuan setup aplikasi Buku Hutang.'),'_blank')">💬 Chat Admin</button>
+      <button type="button" class="b2" onclick="window.open('https://wa.me/6285643485704?text=' + encodeURIComponent('Halo Admin DR_JONG CELL, saya mau tanya/bantuan setup aplikasi Buku Hutang.'), '_blank')">💬 Chat Admin</button>
     </div>
   </div>
 </div>
@@ -1034,6 +1034,22 @@ function aktivasiPro() {
   if (inp === hitungKodePro(getDevId())) {
     localStorage.setItem("wrg_pro_key", inp);
     refreshBadgePro();
+
+let _tapAdmin = 0, _tmTapAdmin = null;
+const _elJudul = document.getElementById("tnm");
+if (_elJudul) {
+  _elJudul.style.cursor = "pointer";
+  _elJudul.addEventListener("click", function() {
+    _tapAdmin++;
+    clearTimeout(_tmTapAdmin);
+    _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 1500);
+    if (_tapAdmin >= 5) {
+      _tapAdmin = 0;
+      document.getElementById("modal-admin-keygen").style.display = "flex";
+    }
+  });
+}
+
     document.getElementById("modal-pro").style.display = "none";
     alert("🎉 Selamat! Buku Hutang Versi PRO berhasil diaktifkan permanen!");
   } else {
@@ -1084,6 +1100,22 @@ window.salinLinkPelangganWarung = function() {
 };
 
 refreshBadgePro();
+
+let _tapAdmin = 0, _tmTapAdmin = null;
+const _elJudul = document.getElementById("tnm");
+if (_elJudul) {
+  _elJudul.style.cursor = "pointer";
+  _elJudul.addEventListener("click", function() {
+    _tapAdmin++;
+    clearTimeout(_tmTapAdmin);
+    _tmTapAdmin = setTimeout(() => { _tapAdmin = 0; }, 1500);
+    if (_tapAdmin >= 5) {
+      _tapAdmin = 0;
+      document.getElementById("modal-admin-keygen").style.display = "flex";
+    }
+  });
+}
+
 if (window.location.search.includes("admin=drjong")) {
   document.getElementById("modal-admin-keygen").style.display = "flex";
 }
